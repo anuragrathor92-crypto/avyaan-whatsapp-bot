@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: avyaan-whatsapp-bot
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: VERIFY_TOKEN
+        value: avyaan_verify_2026
+      - key: PHONE_NUMBER_ID
+        value: "1530172053516995"
+      - key: WABA_ID
+        value: "1012660951436632"
+      - key: ADMIN_PHONE
+        value: "919557777987"
+      - key: SPREADSHEET_ID
+        value: 1N7jgoebeCk68d6Eg-YklPShwZ5bWPwlJkK69hW1oF5E
+      - key: WORKSHEET_NAME
+        value: Customers
+      - key: WHATSAPP_TOKEN
+        sync: false
+      - key: GROUP_LINK
+        sync: false
+      - key: APPS_SCRIPT_URL
+        sync: false
