@@ -1,4 +1,4 @@
-﻿import os
+import os
 import json
 import datetime
 import requests
@@ -19,7 +19,7 @@ ADMIN_PHONE = os.getenv("ADMIN_PHONE", "919557777987")
 GROUP_LINK = os.getenv("GROUP_LINK", "https://chat.whatsapp.com/HV4WAXTICsIJ9dBOuUFwzn")
 CRM_DRIVE_URL = os.getenv(
     "CRM_DRIVE_URL",
-    "https://drive.google.com/uc?export=download&id=1pHN-Z-7sqUccCoywiWWOwiZ6tcIoSteg",
+    "https://drive.google.com/uc?export=download&id=14h71D1G6N1Yd6aJkfxsi2PpamS7E_Uek",
 )
 
 GRAPH_API_URL = f"https://graph.facebook.com/v25.0/{PHONE_NUMBER_ID}/messages"
