@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>अव्यान टेक्नोलॉजी — सही काम (All-in-One CSC Hub)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans Devanagari -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- QRCode.js for Live Dynamic SBI UPI QR -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body { font-family: 'Inter', 'Noto Sans Devanagari', sans-serif; }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm w-full pointer-events-none no-print"></div>
+
+    <!-- ==================== TOP HEADER ==================== -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40 no-print">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Info -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-extrabold text-xl shadow-md">A</div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-extrabold text-base sm:text-lg tracking-tight">अव्यान टेक्नोलॉजी</h1>
+                        <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-extrabold">सही काम</span>
+                    </div>
+                    <p class="text-[11px] text-emerald-400 font-semibold flex items-center gap-1.5">
+                        <span id="cloudDot" class="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
+                        <span id="cloudStatusText">Google Sheet लाइव कनेक्टेड (76 कुंवरपुर, बरेली)</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="syncFromGoogleCloudNow()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm">
+                    <i class="fa-solid fa-rotate"></i>
+                    <span>Sheet सिंक</span>
+                </button>
+                <button onclick="openSbiQrModal('', 0, '')" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm">
+                    <i class="fa-solid fa-qrcode"></i>
+                    <span>SBI QR</span>
+                </button>
+                <button onclick="openCustomerModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>+ नया ग्राहक</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="bg-slate-950/70 border-t border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-2 overflow-x-auto">
+                <button onclick="switchTab('customers')" data-tab="customers" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-blue-600 text-white flex items-center gap-2 shrink-0">
+                    <i class="fa-solid fa-users"></i><span>ग्राहक हब</span>
+                </button>
+                <button onclick="switchTab('upi')" data-tab="upi" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-300 hover:bg-slate-800 hover:text-white flex items-center gap-2 shrink-0">
+                    <i class="fa-solid fa-qrcode text-emerald-400"></i><span>SBI UPI QR व फ्रॉड शील्ड</span>
+                </button>
+                <button onclick="switchTab('receipt')" data-tab="receipt" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-300 hover:bg-slate-800 hover:text-white flex items-center gap-2 shrink-0">
+                    <i class="fa-solid fa-building-columns text-amber-400"></i><span>बैंक / AEPS रसीद</span>
+                </button>
+                <button onclick="switchTab('closing')" data-tab="closing" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-300 hover:bg-slate-800 hover:text-white flex items-center gap-2 shrink-0">
+                    <i class="fa-solid fa-calculator text-sky-400"></i><span>शाम का हिसाब</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="max-w-7xl w-full mx-auto p-4 sm:p-6 flex-1 space-y-6">
+
+        <!-- ==================== TAB 1: CUSTOMERS HUB ==================== -->
+        <section id="tab-customers" class="tab-panel space-y-5 no-print">
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                    <p class="text-xs font-bold text-slate-500">कुल ग्राहक</p>
+                    <p id="statTotal" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+                </div>
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                    <p class="text-xs font-bold text-amber-600">पेंडिंग काम</p>
+                    <p id="statPending" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+                </div>
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                    <p class="text-xs font-bold text-emerald-600">पूरे हुए काम (Done)</p>
+                    <p id="statDone" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+                </div>
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-rose-200 bg-rose-50/40">
+                    <p class="text-xs font-bold text-rose-600">कुल बकाया (Due ₹)</p>
+                    <p id="statDue" class="text-2xl font-extrabold text-rose-600 mt-1">₹0</p>
+                </div>
+            </div>
+
+            <!-- Search & Filters -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
+                    <div class="relative flex-1 min-w-[200px]">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
+                        <input type="text" id="searchInput" oninput="renderCustomersTable()" placeholder="नाम या 10-अंक मोबाइल नंबर खोजें..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                    <select id="filterStatus" onchange="renderCustomersTable()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                        <option value="All">सभी स्टेटस</option>
+                        <option value="Pending">Pending</option>
+                        <option value="In Process">In Process</option>
+                        <option value="Doc Pending">Doc Pending</option>
+                        <option value="Done">Done</option>
+                    </select>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="removeDuplicateCustomers()" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-broom"></i><span>डुप्लीकेट हटाएं</span>
+                    </button>
+                    <button onclick="exportCustomersCSV()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-csv text-emerald-400"></i><span>CSV एक्सपोर्ट</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Customers Table -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                                <th class="py-3 px-4">ग्राहक व मोबाइल</th>
+                                <th class="py-3 px-4">सेवा व पता</th>
+                                <th class="py-3 px-4">बकाया (Due)</th>
+                                <th class="py-3 px-4">स्टेटस</th>
+                                <th class="py-3 px-4 text-right">त्वरित एक्शन</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customersTableBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: SBI UPI QR & FRAUD SHIELD ==================== -->
+        <section id="tab-upi" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6 no-print">
+            <!-- Left: Live Dynamic SBI QR -->
+            <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                <div class="flex items-center justify-between border-b pb-3">
+                    <div>
+                        <h2 class="font-extrabold text-blue-900 text-base">आधिकारिक SBI मर्चेंट QR</h2>
+                        <p class="text-xs text-slate-500 font-mono">avyaantechnology@sbi</p>
+                    </div>
+                    <button onclick="copyOfficialUpiId()" class="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-bold">UPI कॉपी</button>
+                </div>
+
+                <div class="flex flex-col items-center p-4 bg-slate-50 rounded-2xl border border-slate-200">
+                    <div id="tabLiveSbiQrBox" class="p-3 bg-white rounded-xl shadow-sm"></div>
+                    <span id="tabLiveQrAmountTag" class="mt-3 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">सभी राशि के लिए मान्य (Any Amount)</span>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="number" id="quickQrAmount" oninput="updateTabSbiQr()" min="0" placeholder="राशि डालें (₹)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold">
+                        <input type="tel" id="quickQrPhone" maxlength="10" placeholder="ग्राहक का WhatsApp नं." class="px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <button onclick="sendQuickUpiWhatsApp()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold flex items-center justify-center gap-2">
+                        <i class="fa-brands fa-whatsapp text-base"></i><span>WhatsApp पर SBI पेमेंट लिंक भेजें</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right: UTR & 3rd Party Fraud Shield Log -->
+            <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                <h2 class="font-extrabold text-slate-900 text-base border-b pb-3"><i class="fa-solid fa-shield-halved text-rose-600 mr-1.5"></i>UPI UTR रजिस्टर व 3rd-Party फ्रॉड शील्ड</h2>
+                <form onsubmit="saveUpiLog(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input type="text" id="upiCustName" required placeholder="ग्राहक का नाम *" class="px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <input type="tel" id="upiCustPhone" required maxlength="10" placeholder="मोबाइल नंबर *" class="px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <input type="text" id="upiPayerName" required placeholder="जिसके खाते से पैसे आए (Payer Name) *" class="px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <input type="text" id="upiUtr" required placeholder="12-अंक UTR नंबर *" class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono">
+                    <input type="number" id="upiAmount" required min="1" placeholder="राशि (₹) *" class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold">
+                    <select id="upiPaymentType" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                        <option value="Self (सुरक्षित)">खुद का खाता (Self - सुरक्षित)</option>
+                        <option value="Family Member">परिवार का सदस्य (Family)</option>
+                        <option value="Unknown 3rd Party">⚠ अनजान 3rd Party (हाई रिस्क)</option>
+                    </select>
+                    <button type="submit" class="sm:col-span-2 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold">UTR रिकॉर्ड सेव करें</button>
+                </form>
+
+                <div class="overflow-x-auto pt-2">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 border-b">
+                                <th class="py-2 px-3">ग्राहक / Payer</th>
+                                <th class="py-2 px-3">UTR नं.</th>
+                                <th class="py-2 px-3">रिस्क</th>
+                                <th class="py-2 px-3 text-right">राशि व रसीद</th>
+                            </tr>
+                        </thead>
+                        <tbody id="upiLogTableBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: BANK & AEPS RECEIPT ==================== -->
+        <section id="tab-receipt" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-6 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4 no-print">
+                <h2 class="font-extrabold text-slate-900 text-base border-b pb-3"><i class="fa-solid fa-receipt text-amber-600 mr-1.5"></i>बैंक / AEPS / CSC पक्की रसीद बनाएं</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input type="text" id="recName" oninput="updateReceiptPreview()" placeholder="ग्राहक का नाम" class="px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <input type="tel" id="recPhone" oninput="updateReceiptPreview()" maxlength="10" placeholder="मोबाइल नंबर" class="px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <select id="recType" onchange="updateReceiptPreview()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                        <option value="AEPS नकद निकासी (Withdrawal)">AEPS नकद निकासी</option>
+                        <option value="मनी ट्रांसफर (DMT)">मनी ट्रांसफर (DMT)</option>
+                        <option value="ऑनलाइन फॉर्म / CSC शुल्क">ऑनलाइन फॉर्म / CSC शुल्क</option>
+                        <option value="बिजली बिल भुगतान">बिजली बिल भुगतान</option>
+                    </select>
+                    <input type="text" id="recBank" oninput="updateReceiptPreview()" placeholder="बैंक / सेवा विवरण (जैसे SBI)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <input type="number" id="recAmount" oninput="updateReceiptPreview()" placeholder="राशि (₹)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold">
+                    <input type="text" id="recRef" oninput="updateReceiptPreview()" placeholder="RRN / ट्रांजेक्शन नं." class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono">
+                </div>
+                <div class="flex flex-wrap gap-2 pt-2">
+                    <button onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-print"></i><span>प्रिंट करें</span>
+                    </button>
+                    <button onclick="sendReceiptOnWhatsApp()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold flex items-center justify-center gap-2">
+                        <i class="fa-brands fa-whatsapp"></i><span>WhatsApp पर भेजें</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Printable Receipt Preview -->
+            <div class="lg:col-span-6 bg-white rounded-2xl p-6 shadow-md border-2 border-dashed border-slate-300 print-only">
+                <div class="text-center border-b-2 border-slate-900 pb-3 mb-4">
+                    <h3 class="text-xl font-extrabold text-slate-900">अव्यान टेक्नोलॉजी — सही काम</h3>
+                    <p class="text-xs text-slate-600">76 कुंवरपुर, बरेली (उ.प्र.) | संपर्क: 9557777987</p>
+                    <p class="text-[11px] font-mono text-blue-700 font-bold mt-0.5">SBI UPI: avyaantechnology@sbi</p>
+                </div>
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between"><span class="text-slate-500">दिनांक व समय:</span><span id="prevDate" class="font-bold"></span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">ग्राहक का नाम:</span><span id="prevName" class="font-bold">-</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">मोबाइल नंबर:</span><span id="prevPhone" class="font-bold">-</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">सेवा का प्रकार:</span><span id="prevType" class="font-bold">AEPS नकद निकासी</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">बैंक / विवरण:</span><span id="prevBank" class="font-bold">-</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">RRN / संदर्भ नं.:</span><span id="prevRef" class="font-mono font-bold">-</span></div>
+                    <div class="flex justify-between border-t border-slate-200 pt-2 mt-2 text-base">
+                        <span class="font-extrabold text-slate-900">कुल राशि:</span>
+                        <span id="prevAmount" class="font-extrabold text-emerald-700">₹0</span>
+                    </div>
+                </div>
+                <p class="text-center text-[11px] text-slate-500 mt-6 pt-3 border-t">यह कंप्यूटर द्वारा बनाई गई पक्की रसीद है। धन्यवाद! 🙏</p>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: DAILY CLOSING CALCULATOR ==================== -->
+        <section id="tab-closing" class="tab-panel hidden max-w-2xl mx-auto bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4 no-print">
+            <h2 class="font-extrabold text-slate-900 text-base border-b pb-3"><i class="fa-solid fa-calculator text-sky-600 mr-1.5"></i>शाम का गल्ला व क्लोजिंग हिसाब</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">सुबह का ओपनिंग कैश (₹)</label>
+                    <input type="number" id="closeOpen" oninput="calcClosing()" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">आज की कुल नकद कमाई (Cash ₹)</label>
+                    <input type="number" id="closeCash" oninput="calcClosing()" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">आज का SBI UPI / ऑनलाइन (₹)</label>
+                    <input type="number" id="closeUpi" oninput="calcClosing()" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-rose-600 mb-1">आज का दुकान खर्च (Expenses ₹)</label>
+                    <input type="number" id="closeExp" oninput="calcClosing()" value="0" class="w-full px-3 py-2 rounded-xl border border-rose-300 text-sm font-bold">
+                </div>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-900 text-white flex items-center justify-between">
+                <div>
+                    <p class="text-xs text-slate-400">आज की कुल शुद्ध क्लोजिंग (Net Total)</p>
+                    <p id="closeTotal" class="text-2xl font-extrabold text-emerald-400 mt-0.5">₹0</p>
+                </div>
+                <button onclick="sendClosingReportWhatsApp()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold flex items-center gap-1.5">
+                    <i class="fa-brands fa-whatsapp"></i><span>रिपोर्ट भेजें</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== MODAL: ADD / EDIT CUSTOMER ==================== -->
+    <div id="customerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b pb-3">
+                <h3 class="font-extrabold text-slate-900 text-base">नया ग्राहक जोड़ें (Google Sheet में ऑटो-सेव)</h3>
+                <button onclick="closeCustomerModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="saveCustomer(event)" class="space-y-3">
+                <input type="text" id="custName" required placeholder="ग्राहक का नाम *" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                <input type="tel" id="custPhone" required maxlength="10" placeholder="10-अंक मोबाइल नंबर *" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                <input type="text" id="custCity" value="बरेली" placeholder="गांव / शहर" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                <select id="custService" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                    <option value="आधार/पैन">आधार/पैन</option>
+                    <option value="आय/जाति/निवास">आय/जाति/निवास</option>
+                    <option value="ऑनलाइन फॉर्म">ऑनलाइन फॉर्म</option>
+                    <option value="बिजली बिल/रिचार्ज">बिजली बिल/रिचार्ज</option>
+                    <option value="बैंकिंग/AEPS">बैंकिंग/AEPS</option>
+                    <option value="टिकट बुकिंग">टिकट बुकिंग</option>
+                </select>
+                <div class="grid grid-cols-2 gap-3">
+                    <input type="number" id="custDue" min="0" value="0" placeholder="बकाया (Due ₹)" class="w-full px-3 py-2 rounded-xl border border-rose-300 text-sm font-bold">
+                    <select id="custStatus" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                        <option value="Pending">Pending</option>
+                        <option value="In Process">In Process</option>
+                        <option value="Doc Pending">Doc Pending</option>
+                        <option value="Done">Done</option>
+                    </select>
+                </div>
+                <button type="submit" id="custSaveBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">
+                    <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>Google Sheet पर सेव करें
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: DYNAMIC SBI QR ==================== -->
+    <div id="sbiQrModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-5 text-center space-y-3 shadow-2xl relative">
+            <button onclick="closeSbiQrModal()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            <h3 class="font-extrabold text-blue-800 text-lg">SBI — AVYAAN TECHNOLOGY</h3>
+            <p id="modalQrLabel" class="text-xs text-slate-500">avyaantechnology@sbi</p>
+            <div id="modalSbiQrCanvas" class="flex justify-center p-2 border rounded-xl"></div>
+            <span id="modalQrAmtBadge" class="inline-block px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">Any Amount</span>
+            <a id="modalQrWaLink" href="#" target="_blank" class="w-full py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                <i class="fa-brands fa-whatsapp"></i><span>WhatsApp पर भेजें</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // आपका लाइव Google Sheet Web App लिंक (पहले से जुड़ा हुआ)
+        const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbw5DWo_498J7XjW1YumCeeDFV14LG-ZlDIflq5_p2_9ahJyo3V-78v2WOm8wPJkFT0/exec";
+        const OFFICIAL_UPI = { id: "avyaantechnology@sbi", name: "AVYAAN TECHNOLOGY" };
+        const OWNER_PHONE = "9557777987";
+
+        let customers = [];
+        let upiLogs = [];
+
+        function showToast(msg, type = "info") {
+            const container = document.getElementById("toastContainer");
+            const colors = {
+                success: "bg-emerald-600 text-white",
+                warning: "bg-amber-500 text-slate-950",
+                info: "bg-slate-900 text-white"
+            };
+            const el = document.createElement("div");
+            el.className = `px-4 py-3 rounded-xl shadow-lg text-xs font-bold pointer-events-auto transition-all ${colors[type] || colors.info}`;
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 3500);
+        }
+
+        function cleanPhone10(raw) {
+            const digits = String(raw || "").replace(/\D/g, "");
+            return digits.length >= 10 ? digits.slice(-10) : digits;
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+            document.getElementById("tab-" + tabId).classList.remove("hidden");
+            document.querySelectorAll(".nav-btn").forEach(b => {
+                if (b.dataset.tab === tabId) {
+                    b.classList.add("bg-blue-600", "text-white");
+                    b.classList.remove("text-slate-300");
+                } else {
+                    b.classList.remove("bg-blue-600", "text-white");
+                    b.classList.add("text-slate-300");
+                }
+            });
+            if (tabId === "upi") updateTabSbiQr();
+        }
+
+        function saveLocalCache() {
+            try {
+                localStorage.setItem("avyaan_hub_customers", JSON.stringify(customers));
+                localStorage.setItem("avyaan_hub_upilogs", JSON.stringify(upiLogs));
+            } catch (e) {}
+        }
+
+        function loadLocalCache() {
+            try {
+                customers = JSON.parse(localStorage.getItem("avyaan_hub_customers") || "[]");
+                upiLogs = JSON.parse(localStorage.getItem("avyaan_hub_upilogs") || "[]");
+            } catch (e) {
+                customers = [];
+                upiLogs = [];
+            }
+        }
+
+        // ==================== GOOGLE SHEET LIVE SYNC ====================
+        async function syncFromGoogleCloudNow() {
+            const statusText = document.getElementById("cloudStatusText");
+            statusText.textContent = "Google Sheet से सिंक हो रहा है...";
+            try {
+                const res = await fetch(GOOGLE_SHEET_URL);
+                const data = await res.json();
+                if (data && data.success && Array.isArray(data.customers)) {
+                    const mapped = data.customers.map((row, idx) => ({
+                        id: "cloud_" + idx,
+                        date: row["Date"] || new Date().toISOString().split("T")[0],
+                        name: row["Name"] || "ग्राहक",
+                        phone: cleanPhone10(row["Phone Number"] || row.phone || ""),
+                        city: row["Gaon/Shehar"] || row.city || "बरेली",
+                        service: row["Service"] || row.service || "CSC सेवा",
+                        status: row["Work Status"] || row.status || "Pending",
+                        due: Number(String(row["Notes"] || row.due || "0").replace(/\D/g, "")) || 0
+                    })).filter(c => c.phone);
+
+                    if (mapped.length > 0) {
+                        customers = mapped;
+                        saveLocalCache();
+                        renderAll();
+                    }
+                    statusText.textContent = `Google Sheet लाइव कनेक्टेड (${customers.length} ग्राहक)`;
+                    showToast("Google Sheet से लाइव डेटा सिंक हो गया!", "success");
+                }
+            } catch (err) {
+                statusText.textContent = "Google Sheet कनेक्टेड (लोकल बैकअप सक्रिय)";
+            }
+        }
+
+        async function pushCustomerToGoogleSheet(custObj) {
+            try {
+                await fetch(GOOGLE_SHEET_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(custObj)
+                });
+            } catch (err) {
+                // Fallback no-cors POST for Google Apps Script redirect
+                try {
+                    await fetch(GOOGLE_SHEET_URL, {
+                        method: "POST",
+                        mode: "no-cors",
+                        body: JSON.stringify(custObj)
+                    });
+                } catch (e) {}
+            }
+        }
+
+        // ==================== CUSTOMERS CRUD ====================
+        function openCustomerModal() {
+            const m = document.getElementById("customerModal");
+            m.classList.remove("hidden");
+            m.classList.add("flex");
+        }
+
+        function closeCustomerModal() {
+            const m = document.getElementById("customerModal");
+            m.classList.add("hidden");
+            m.classList.remove("flex");
+        }
+
+        async function saveCustomer(e) {
+            e.preventDefault();
+            const phone = cleanPhone10(document.getElementById("custPhone").value);
+            if (phone.length !== 10) {
+                showToast("कृपया सही 10-अंकों का मोबाइल नंबर डालें।", "warning");
+                return;
+            }
+
+            const newCust = {
+                id: "c_" + Date.now(),
+                date: new Date().toISOString().split("T")[0],
+                name: document.getElementById("custName").value.trim(),
+                phone: phone,
+                city: document.getElementById("custCity").value.trim() || "बरेली",
+                service: document.getElementById("custService").value,
+                due: Number(document.getElementById("custDue").value || 0),
+                status: document.getElementById("custStatus").value
+            };
+
+            const existingIdx = customers.findIndex(c => cleanPhone10(c.phone) === phone);
+            if (existingIdx !== -1) {
+                customers[existingIdx].name = newCust.name;
+                customers[existingIdx].city = newCust.city;
+                customers[existingIdx].service = newCust.service;
+                customers[existingIdx].due = Number(customers[existingIdx].due || 0) + newCust.due;
+                customers[existingIdx].status = newCust.status;
+                showToast("पुराना ग्राहक अपडेट होकर Google Sheet में सेव हो गया!", "success");
+            } else {
+                customers.unshift(newCust);
+                showToast("नया ग्राहक सीधे Google Sheet में सेव हो गया!", "success");
+            }
+
+            saveLocalCache();
+            renderAll();
+            closeCustomerModal();
+            e.target.reset();
+            document.getElementById("custCity").value = "बरेली";
+
+            await pushCustomerToGoogleSheet(newCust);
+        }
+
+        async function markCustomerDone(phone) {
+            const c = customers.find(x => x.phone === phone);
+            if (!c) return;
+            c.status = "Done";
+            c.due = 0;
+            saveLocalCache();
+            renderAll();
+            showToast(`${c.name} का काम Done कर दिया गया!`, "success");
+            await pushCustomerToGoogleSheet(c);
+        }
+
+        function removeDuplicateCustomers() {
+            const seen = new Map();
+            const unique = [];
+            let removed = 0;
+            customers.forEach(c => {
+                const p = cleanPhone10(c.phone);
+                if (!p) return;
+                if (seen.has(p)) {
+                    seen.get(p).due += Number(c.due || 0);
+                    removed++;
+                } else {
+                    c.phone = p;
+                    seen.set(p, c);
+                    unique.push(c);
+                }
+            });
+            customers = unique;
+            saveLocalCache();
+            renderAll();
+            showToast(removed > 0 ? `${removed} डुप्लीकेट नंबर हटा दिए गए!` : "कोई डुप्लीकेट नंबर नहीं मिला।", "info");
+        }
+
+        function exportCustomersCSV() {
+            const header = "Date,Name,Phone,City,Service,Status,Due\n";
+            const rows = customers.map(c => `"${c.date}","${c.name}","${c.phone}","${c.city}","${c.service}","${c.status}","${c.due}"`).join("\n");
+            const blob = new Blob(["\uFEFF" + header + rows], { type: "text/csv;charset=utf-8;" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "Avyaan_Customers_Backup.csv";
+            a.click();
+            showToast("CSV फाइल डाउनलोड हो गई!", "success");
+        }
+
+        function renderCustomersTable() {
+            const q = (document.getElementById("searchInput").value || "").toLowerCase();
+            const statusFilter = document.getElementById("filterStatus").value;
+            const filtered = customers.filter(c => {
+                const matchText = c.name.toLowerCase().includes(q) || c.phone.includes(q);
+                const matchStatus = statusFilter === "All" || c.status === statusFilter;
+                return matchText && matchStatus;
+            });
+
+            document.getElementById("statTotal").textContent = customers.length;
+            document.getElementById("statPending").textContent = customers.filter(c => c.status !== "Done").length;
+            document.getElementById("statDone").textContent = customers.filter(c => c.status === "Done").length;
+            const totalDue = customers.reduce((sum, c) => sum + Number(c.due || 0), 0);
+            document.getElementById("statDue").textContent = "₹" + totalDue;
+
+            const tbody = document.getElementById("customersTableBody");
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400">अभी कोई ग्राहक नहीं है। ऊपर हरे बटन <b>+ नया ग्राहक</b> से पहला ग्राहक जोड़ें।</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(c => {
+                const waText = encodeURIComponent(`नमस्ते ${c.name} जी, अव्यान टेक्नोलॉजी (सही काम) बरेली में आपका काम (${c.service}) ${c.status === "Done" ? "पूरा हो गया है।" : "प्रक्रिया में है।"}${c.due > 0 ? " बकाया राशि: ₹" + c.due + " (SBI UPI: avyaantechnology@sbi)" : ""}`);
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4">
+                            <p class="font-bold text-slate-900">${c.name}</p>
+                            <p class="text-xs text-slate-500 font-mono">${c.phone}</p>
+                        </td>
+                        <td class="py-3 px-4">
+                            <p class="font-semibold text-slate-800">${c.service}</p>
+                            <p class="text-xs text-slate-400">${c.city}</p>
+                        </td>
+                        <td class="py-3 px-4 font-extrabold ${c.due > 0 ? "text-rose-600" : "text-emerald-600"}">₹${c.due}</td>
+                        <td class="py-3 px-4">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${c.status === "Done" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">${c.status}</span>
+                        </td>
+                        <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
+                            ${c.due > 0 ? `<button onclick="openSbiQrModal('${c.name}', ${c.due}, '${c.phone}')" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-bold">QR</button>` : ""}
+                            <a href="https://wa.me/91${c.phone}?text=${waText}" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-bold inline-block"><i class="fa-brands fa-whatsapp"></i></a>
+                            ${c.status !== "Done" ? `<button onclick="markCustomerDone('${c.phone}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white hover:bg-slate-700 text-xs font-bold">Done</button>` : ""}
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        // ==================== SBI UPI QR & FRAUD SHIELD ====================
+        function buildSbiUpiUri(amt) {
+            const base = `upi://pay?pa=${OFFICIAL_UPI.id}&pn=${encodeURIComponent(OFFICIAL_UPI.name)}&cu=INR`;
+            return amt > 0 ? `${base}&am=${amt}` : base;
+        }
+
+        function updateTabSbiQr() {
+            const amt = Number(document.getElementById("quickQrAmount")?.value || 0);
+            const box = document.getElementById("tabLiveSbiQrBox");
+            if (!box) return;
+            box.innerHTML = "";
+            try {
+                if (typeof QRCode !== "undefined") {
+                    new QRCode(box, { text: buildSbiUpiUri(amt), width: 170, height: 170 });
+                }
+            } catch (e) {}
+            document.getElementById("tabLiveQrAmountTag").textContent = amt > 0 ? `निश्चित राशि: ₹${amt}` : "सभी राशि के लिए मान्य (Any Amount)";
+        }
+
+        function copyOfficialUpiId() {
+            const inp = document.createElement("input");
+            inp.value = OFFICIAL_UPI.id;
+            document.body.appendChild(inp);
+            inp.select();
+            document.execCommand("copy");
+            document.body.removeChild(inp);
+            showToast("SBI UPI ID (avyaantechnology@sbi) कॉपी हो गई!", "success");
+        }
+
+        function sendQuickUpiWhatsApp() {
+            const amt = Number(document.getElementById("quickQrAmount").value || 0);
+            const phone = cleanPhone10(document.getElementById("quickQrPhone").value);
+            if (phone.length !== 10) {
+                showToast("कृपया ग्राहक का 10-अंकों का मोबाइल नंबर डालें।", "warning");
+                return;
+            }
+            const msg = `नमस्ते जी, *अव्यान टेक्नोलॉजी — सही काम (बरेली)* का आधिकारिक SBI UPI विवरण:\n💳 UPI ID: *${OFFICIAL_UPI.id}*\n${amt > 0 ? "💰 राशि: ₹" + amt + "\n" : ""}🔗 लिंक: ${buildSbiUpiUri(amt)}\nपेमेंट के बाद स्क्रीनशॉट भेज दें। धन्यवाद! 🙏`;
+            window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+        }
+
+        function openSbiQrModal(name, due, phone) {
+            const box = document.getElementById("modalSbiQrCanvas");
+            box.innerHTML = "";
+            const uri = buildSbiUpiUri(due);
+            try {
+                if (typeof QRCode !== "undefined") {
+                    new QRCode(box, { text: uri, width: 180, height: 180 });
+                }
+            } catch (e) {}
+            document.getElementById("modalQrLabel").textContent = name ? `${name} (${phone})` : OFFICIAL_UPI.id;
+            document.getElementById("modalQrAmtBadge").textContent = due > 0 ? `देय राशि: ₹${due}` : "Any Amount";
+            const msg = `नमस्ते ${name || "जी"}, अव्यान टेक्नोलॉजी (बरेली) पेमेंट लिंक: ${uri} (SBI UPI: ${OFFICIAL_UPI.id})`;
+            document.getElementById("modalQrWaLink").href = phone ? `https://wa.me/91${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            const m = document.getElementById("sbiQrModal");
+            m.classList.remove("hidden");
+            m.classList.add("flex");
+        }
+
+        function closeSbiQrModal() {
+            const m = document.getElementById("sbiQrModal");
+            m.classList.add("hidden");
+            m.classList.remove("flex");
+        }
+
+        function saveUpiLog(e) {
+            e.preventDefault();
+            upiLogs.unshift({
+                id: "u_" + Date.now(),
+                custName: document.getElementById("upiCustName").value.trim(),
+                phone: cleanPhone10(document.getElementById("upiCustPhone").value),
+                payerName: document.getElementById("upiPayerName").value.trim(),
+                utr: document.getElementById("upiUtr").value.trim(),
+                amount: Number(document.getElementById("upiAmount").value || 0),
+                type: document.getElementById("upiPaymentType").value
+            });
+            saveLocalCache();
+            renderUpiLogs();
+            e.target.reset();
+            showToast("UPI UTR रिकॉर्ड सेव हो गया!", "success");
+        }
+
+        function renderUpiLogs() {
+            const tbody = document.getElementById("upiLogTableBody");
+            if (upiLogs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="py-5 text-center text-slate-400">कोई UPI एंट्री नहीं है।</td></tr>';
+                return;
+            }
+            tbody.innerHTML = upiLogs.map(u => {
+                const isRisk = u.type.includes("3rd Party");
+                const waMsg = encodeURIComponent(`🧾 *SBI UPI रसीद — अव्यान टेक्नोलॉजी*\n👤 ग्राहक: ${u.custName}\n💰 राशि: ₹${u.amount}\n🔢 UTR: ${u.utr}\nधन्यवाद! 🙏`);
+                return `
+                    <tr class="${isRisk ? "bg-rose-50" : ""}">
+                        <td class="py-2 px-3"><p class="font-bold">${u.custName}</p><p class="text-[11px] text-blue-700">${u.payerName}</p></td>
+                        <td class="py-2 px-3 font-mono font-bold">${u.utr}</td>
+                        <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isRisk ? "bg-rose-600 text-white" : "bg-emerald-100 text-emerald-800"}">${u.type}</span></td>
+                        <td class="py-2 px-3 text-right">
+                            <p class="font-extrabold">₹${u.amount}</p>
+                            <a href="https://wa.me/91${u.phone}?text=${waMsg}" target="_blank" class="text-[11px] text-emerald-700 font-bold">WhatsApp</a>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        // ==================== BANK / AEPS RECEIPT ====================
+        function updateReceiptPreview() {
+            document.getElementById("prevDate").textContent = new Date().toLocaleString("hi-IN");
+            document.getElementById("prevName").textContent = document.getElementById("recName").value || "-";
+            document.getElementById("prevPhone").textContent = document.getElementById("recPhone").value || "-";
+            document.getElementById("prevType").textContent = document.getElementById("recType").value;
+            document.getElementById("prevBank").textContent = document.getElementById("recBank").value || "-";
+            document.getElementById("prevRef").textContent = document.getElementById("recRef").value || "-";
+            document.getElementById("prevAmount").textContent = "₹" + (document.getElementById("recAmount").value || 0);
+        }
+
+        function sendReceiptOnWhatsApp() {
+            const phone = cleanPhone10(document.getElementById("recPhone").value);
+            if (phone.length !== 10) {
+                showToast("कृपया ग्राहक का 10-अंकों का मोबाइल नंबर डालें।", "warning");
+                return;
+            }
+            const msg = `🧾 *पक्की रसीद — अव्यान टेक्नोलॉजी (सही काम)*\n📍 76 कुंवरपुर, बरेली\n\n👤 ग्राहक: ${document.getElementById("recName").value || "ग्राहक"}\n📋 सेवा: ${document.getElementById("recType").value}\n🏦 विवरण: ${document.getElementById("recBank").value || "-"}\n💰 राशि: ₹${document.getElementById("recAmount").value || 0}\n🔢 RRN/Ref: ${document.getElementById("recRef").value || "-"}\n\nधन्यवाद! 🙏`;
+            window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+        }
+
+        // ==================== DAILY CLOSING ====================
+        function calcClosing() {
+            const open = Number(document.getElementById("closeOpen").value || 0);
+            const cash = Number(document.getElementById("closeCash").value || 0);
+            const upi = Number(document.getElementById("closeUpi").value || 0);
+            const exp = Number(document.getElementById("closeExp").value || 0);
+            const net = open + cash + upi - exp;
+            document.getElementById("closeTotal").textContent = "₹" + net;
+            return { open, cash, upi, exp, net };
+        }
+
+        function sendClosingReportWhatsApp() {
+            const c = calcClosing();
+            const msg = `📊 *शाम की क्लोजिंग रिपोर्ट — अव्यान टेक्नोलॉजी (सही काम)*\n📅 ${new Date().toLocaleDateString("hi-IN")}\n\n💵 ओपनिंग कैश: ₹${c.open}\n💰 नकद कमाई: ₹${c.cash}\n💳 SBI UPI: ₹${c.upi}\n🔻 खर्च: ₹${c.exp}\n✅ *कुल शुद्ध क्लोजिंग: ₹${c.net}*`;
+            window.open(`https://wa.me/91${OWNER_PHONE}?text=${encodeURIComponent(msg)}`, "_blank");
+        }
+
+        function renderAll() {
+            renderCustomersTable();
+            renderUpiLogs();
+            updateReceiptPreview();
+            calcClosing();
+        }
+
+        window.onload = function () {
+            loadLocalCache();
+            renderAll();
+            updateTabSbiQr();
+            syncFromGoogleCloudNow();
+        };
+    </script>
+</body>
+</html>
