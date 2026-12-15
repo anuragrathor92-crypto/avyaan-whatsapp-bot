@@ -80,7 +80,7 @@ def fetch_whatsapp_media(media_id: str):
     return None, None
 
 
-WHATSAPP_TEMPLATE_NAME = os.environ.get("WHATSAPP_TEMPLATE_NAME", "").strip()
+WHATSAPP_TEMPLATE_NAME = os.environ.get("WHATSAPP_TEMPLATE_NAME", "avyaan_token_alert").strip()
 WHATSAPP_TEMPLATE_LANG = os.environ.get("WHATSAPP_TEMPLATE_LANG", "hi").strip() or "hi"
 RECENT_USER_CHATS = {}
 LAST_WA_STATUSES = []
