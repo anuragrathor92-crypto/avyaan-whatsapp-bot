@@ -606,6 +606,10 @@
                                 <option value="अन्य CSC सेवा">अन्य CSC सेवा</option>
                             </select>
                         </div>
+                        <label class="flex items-center gap-2 text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 cursor-pointer">
+                            <input id="tokAutoWa" type="checkbox" checked class="w-4 h-4 accent-emerald-600">
+                            <span>📲 मोबाइल नंबर होने पर टोकन कटते ही WhatsApp भेजें</span>
+                        </label>
                         <div class="grid grid-cols-2 gap-2 pt-2">
                             <button onclick="issueNewToken(false)" class="py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold rounded-xl text-sm shadow flex items-center justify-center gap-2 transition">
                                 <i class="fa-solid fa-plus-circle"></i><span>टोकन काटें</span>
@@ -2482,11 +2486,16 @@
             renderTokenBoard();
             showToast("नया टोकन कटा: " + code + " (" + name + ")", "success");
 
+            const autoWa = document.getElementById("tokAutoWa") && document.getElementById("tokAutoWa").checked;
             fetch("/api/tokens", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ action: "add", token: tok, date: st.date })
+                body: JSON.stringify({ action: "add", token: tok, date: st.date, send_whatsapp: !!autoWa })
             }).catch(() => {});
+
+            if (autoWa && phone && phone.length === 10) {
+                shareTokenWhatsApp(code);
+            }
 
             if (shouldPrint) {
                 printTokenSlip(code);
