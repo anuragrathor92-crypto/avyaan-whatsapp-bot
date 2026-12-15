@@ -112,6 +112,12 @@
 
         <!-- ==================== TAB 1: CUSTOMERS HUB ==================== -->
         <section id="tab-customers" class="tab-panel space-y-5 no-print">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-indigo-200 flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold text-indigo-800">🔍 ग्राहक पूरा रिकॉर्ड (1 सेकंड में):</span>
+                <input id="quickHistPhone" type="tel" maxlength="10" placeholder="10-अंक मोबाइल नंबर डालें..." class="flex-1 min-w-[180px] px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-indigo-500">
+                <button type="button" onclick="searchCustomerHistoryByPhone()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">इतिहास देखें</button>
+                <div id="quickHistResult" class="w-full hidden mt-2 p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs space-y-1"></div>
+            </div>
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
                     <p class="text-xs font-bold text-slate-500">कुल ग्राहक</p>
@@ -457,6 +463,25 @@
 
         <!-- ==================== TAB 6: DAILY CLOSING CALCULATOR ==================== -->
         <section id="tab-closing" class="tab-panel hidden max-w-4xl mx-auto space-y-6 no-print">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-rose-200 space-y-3">
+                    <div class="flex items-center justify-between border-b pb-2">
+                        <h3 class="font-extrabold text-rose-800 text-sm">📒 बकाया / उधारी खाता-बही</h3>
+                        <button type="button" onclick="renderUdhaariBoard()" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-bold">रिफ्रेश</button>
+                    </div>
+                    <div id="udhaariTotalBanner" class="text-xs font-extrabold text-slate-700">कुल बकाया: ₹0 (0 ग्राहक)</div>
+                    <div id="udhaariListBox" class="max-h-48 overflow-y-auto space-y-2 text-xs"></div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-amber-200 space-y-3">
+                    <h3 class="font-extrabold text-amber-800 text-sm border-b pb-2">📅 रिन्यूअल / अंतिम तिथि रिमाइंडर</h3>
+                    <input id="renSchemeName" type="text" placeholder="योजना / सेवा (जैसे: छात्रवृत्ति / किसान eKYC)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none">
+                    <div class="flex gap-2">
+                        <input id="renLastDate" type="date" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none">
+                        <input id="renPhone" type="tel" maxlength="10" placeholder="ग्राहक नंबर (वैकल्पिक)" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none">
+                    </div>
+                    <button type="button" onclick="sendRenewalReminder()" class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">🔔 अंतिम तिथि रिमाइंडर भेजें</button>
+                </div>
+            </div>
             <!-- Quick Walk-in Counter -->
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
@@ -559,6 +584,7 @@
                         <p id="tokDoneCount" class="text-xs text-emerald-600 font-bold mt-1">पूर्ण: 0</p>
                     </div>
                     <div class="flex flex-col gap-2">
+                        <a href="/tv" target="_blank" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5">📺 लाइव /tv</a>
                         <button onclick="openTokenTvMode()" class="px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center gap-1.5">
                             <i class="fa-solid fa-tv text-sky-400"></i><span>TV स्क्रीन</span>
                         </button>
@@ -1192,6 +1218,7 @@
                             <button onclick="openCustomerModal('${c.phone}')" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold" title="Edit"><i class="fa-solid fa-pen"></i></button>
                             ${c.due > 0 ? `<button onclick="openSbiQrModal('${c.name}', ${c.due}, '${c.phone}')" class="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-bold">QR</button>` : ""}
                             ${c.due > 0 ? `<a href="https://wa.me/91${c.phone}?text=${dueReminderText}" target="_blank" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-bold inline-block" title="उधार रिमाइंडर">🔔</a>` : ""}
+                            <button type="button" onclick="sendReadyAlert('${c.phone}', '${(c.name || "").replace(/'/g, "")}', '${(c.service || "").replace(/'/g, "")}', ${Number(c.due || 0)})" class="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold" title="प्रमाणपत्र तैयार है अलर्ट">📄 तैयार</button>
                             <a href="https://wa.me/91${c.phone}?text=${waText}" target="_blank" class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-bold inline-block"><i class="fa-brands fa-whatsapp"></i></a>
                             ${c.status !== "Done" ? `<button onclick="markCustomerDone('${c.phone}')" class="px-2 py-1 rounded-lg bg-slate-900 text-white hover:bg-slate-700 text-xs font-bold">Done</button>` : ""}
                         </td>
@@ -1384,6 +1411,7 @@
         }
 
         function renderAll() {
+            try { renderUdhaariBoard(); } catch (e) {}
             renderCustomersTable();
             renderUpiLogs();
             renderDocsChecklist();
@@ -2853,6 +2881,79 @@
             syncFromGoogleCloudNow(false);
             startAutoSyncTimer();
         };
+    
+        function searchCustomerHistoryByPhone() {
+            const p = cleanPhone10(document.getElementById("quickHistPhone").value);
+            const box = document.getElementById("quickHistResult");
+            if (!box) return;
+            if (p.length !== 10) { showToast("कृपया 10-अंकों का मोबाइल नंबर डालें।", "warning"); return; }
+            const matchedCusts = (customers || []).filter(c => cleanPhone10(c.phone) === p);
+            const tokSt = loadTokenState();
+            const matchedToks = (tokSt.tokens || []).filter(t => cleanPhone10(t.phone) === p);
+            const meta = (typeof customerMeta !== "undefined" && customerMeta[p]) ? customerMeta[p] : null;
+            let out = `<div class="font-extrabold text-indigo-900">📞 मोबाइल: ${p} — कुल रिकॉर्ड: ${matchedCusts.length} | आज के टोकन: ${matchedToks.length}</div>`;
+            if (meta && meta.ack) out += `<div>🔖 अंतिम Ack/पावती नंबर: <b>${escapeHtml(meta.ack)}</b> | सरकारी फीस: ₹${meta.govtFee || 0} | सेवा शुल्क: ₹${meta.svcCharge || 0}</div>`;
+            if (matchedCusts.length) {
+                out += matchedCusts.slice(0, 8).map(c => `<div class="py-1 border-t border-indigo-200">📅 ${c.date || "-"} | <b>${escapeHtml(c.name)}</b> | ${escapeHtml(c.service)} | स्टेटस: <b>${escapeHtml(c.status)}</b> | बकाया: ₹${c.due || 0}</div>`).join("");
+            } else {
+                out += `<div class="text-slate-600">इस नंबर का कोई पुराना ग्राहक रिकॉर्ड नहीं मिला।</div>`;
+            }
+            if (matchedToks.length) {
+                out += matchedToks.map(t => `<div class="py-1 border-t border-indigo-200">🎫 टोकन: <b>${escapeHtml(t.code)}</b> (${escapeHtml(t.service)}) — ${escapeHtml(t.status)}</div>`).join("");
+            }
+            box.innerHTML = out;
+            box.classList.remove("hidden");
+        }
+
+        async function sendReadyAlert(phone, name, service, due) {
+            const p = cleanPhone10(phone);
+            if (p.length !== 10) { showToast("मोबाइल नंबर सही नहीं है।", "warning"); return; }
+            const dueLine = due > 0 ? `\nबकाया राशि: ₹${due} (UPI: avyaantechnology@sbi)` : "";
+            const msg = `📄 *AVYAAN TECHNOLOGY — प्रमाणपत्र तैयार है!*\n\nनमस्ते ${name || "ग्राहक"} जी! 🙏\nआपका *${service || "CSC दस्तावेज़"}* तैयार हो गया है। कृपया केंद्र (76 कुंवरपुर, बरेली) आकर प्राप्त करें।${dueLine}\n\n📞 संपर्क: 9557777987`;
+            let sentBg = false;
+            if (window._waAutoReady) {
+                try {
+                    const r = await fetch("/api/send-whatsapp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone: p, name: name, service: service, status: "तैयार है (Ready)", message: msg }) });
+                    const d = await r.json();
+                    if (d && d.ok) { sentBg = true; showToast("📄 तैयार होने का WhatsApp ऑटो भेज दिया गया!", "success"); }
+                } catch (e) {}
+            }
+            const smsOn = !!(document.getElementById("tokAutoSms") && document.getElementById("tokAutoSms").checked);
+            const smsTok = (document.getElementById("tokSmsToken") && document.getElementById("tokSmsToken").value || "").trim();
+            if (smsOn && smsTok) {
+                fetch("/api/send-sms", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone: p, sms_token: smsTok, message: `AVYAAN TECHNOLOGY: Namaste ${name} ji, aapka ${service} taiyar hai. Kripya kendra aakar prapt karein.` }) }).catch(() => {});
+            }
+            if (!sentBg) {
+                window.open(`https://wa.me/91${p}?text=${encodeURIComponent(msg)}`, "_blank");
+            }
+        }
+
+        function renderUdhaariBoard() {
+            const box = document.getElementById("udhaariListBox");
+            const banner = document.getElementById("udhaariTotalBanner");
+            if (!box || !banner) return;
+            const dueList = (customers || []).filter(c => Number(c.due || 0) > 0);
+            const totalDue = dueList.reduce((s, c) => s + Number(c.due || 0), 0);
+            banner.textContent = `कुल बकाया: ₹${totalDue} (${dueList.length} ग्राहक)`;
+            if (!dueList.length) { box.innerHTML = `<div class="text-emerald-700 font-bold">🎉 कोई उधारी बकाया नहीं है!</div>`; return; }
+            box.innerHTML = dueList.slice(0, 30).map(c => {
+                const msg = `नमस्ते ${c.name} जी, AVYAAN TECHNOLOGY (बरेली) में आपकी सेवा (${c.service}) का ₹${c.due} बकाया है। कृपया UPI (avyaantechnology@sbi) या केंद्र पर जमा करें। धन्यवाद! 🙏`;
+                return `<div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-rose-50 border border-rose-200">
+                    <div><b>${escapeHtml(c.name)}</b> (${c.phone})<div class="text-[11px] text-rose-700">बकाया: ₹${c.due} • ${escapeHtml(c.service)}</div></div>
+                    <a href="https://wa.me/91${c.phone}?text=${encodeURIComponent(msg)}" target="_blank" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold">🔔 भेजें</a>
+                </div>`;
+            }).join("");
+        }
+
+        function sendRenewalReminder() {
+            const scheme = (document.getElementById("renSchemeName").value || "योजना / रिन्यूअल").trim();
+            const dt = document.getElementById("renLastDate").value || "जल्द";
+            const p = cleanPhone10(document.getElementById("renPhone").value);
+            const msg = `📅 *अंतिम तिथि सूचना — AVYAAN TECHNOLOGY*\n\nनमस्ते जी! 🙏\n*${scheme}* की अंतिम तिथि/रिन्यूअल तारीख़ *${dt}* है।\nकृपया समय रहते अपने दस्तावेज़ के साथ केंद्र (76 कुंवरपुर, बरेली) आएं।\n📞 9557777987`;
+            const url = p.length === 10 ? `https://wa.me/91${p}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            window.open(url, "_blank");
+        }
+
     </script>
 </body>
 </html>

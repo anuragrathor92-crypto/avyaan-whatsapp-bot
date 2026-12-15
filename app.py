@@ -218,6 +218,109 @@ def health():
     return jsonify({"status": "running", "service": "Avyaan Technology WhatsApp Bot"})
 
 
+
+@app.route("/tv", methods=["GET"])
+def tv_token_display():
+    """Standalone live TV / waiting-area display screen for Avyaan Technology."""
+    return """<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AVYAAN TECHNOLOGY — लाइव टोकन स्क्रीन</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(135deg,#020617,#0f172a,#1e1b4b);color:#fff;font-family:system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;justify-content:space-between;padding:24px}
+.top{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid rgba(255,255,255,0.12);padding-bottom:14px}
+.brand{font-size:28px;font-weight:900;letter-spacing:.5px;color:#34d399}
+.sub{font-size:14px;color:#cbd5e1}
+.btn{background:#10b981;color:#022c22;border:none;padding:10px 18px;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer}
+.main{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;margin:20px 0;flex:1}
+@media(max-width:900px){.main{grid-template-columns:1fr}}
+.now{background:rgba(16,185,129,0.12);border:3px solid #10b981;border-radius:28px;padding:30px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.now-lbl{font-size:20px;font-weight:800;color:#6ee7b7;letter-spacing:1px}
+.now-code{font-size:110px;font-weight:950;line-height:1.05;color:#fff;margin:14px 0;text-shadow:0 8px 30px rgba(16,185,129,0.45)}
+.now-name{font-size:34px;font-weight:800;color:#fde68a}
+.now-svc{font-size:20px;color:#cbd5e1;margin-top:8px}
+.queue{background:rgba(255,255,255,0.06);border:2px solid rgba(255,255,255,0.12);border-radius:28px;padding:24px}
+.q-title{font-size:20px;font-weight:800;color:#93c5fd;margin:0 0 16px}
+.q-item{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.07);padding:14px 18px;border-radius:16px;margin-bottom:10px;font-size:20px;font-weight:700}
+.q-code{background:#2563eb;color:#fff;padding:6px 14px;border-radius:10px;font-weight:900}
+.foot{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#94a3b8;border-top:1px solid rgba(255,255,255,0.12);padding-top:12px}
+</style>
+</head>
+<body>
+<div class="top">
+  <div>
+    <div class="brand">AVYAAN TECHNOLOGY (CSC Hub)</div>
+    <div class="sub">76 कुंवरपुर, बरेली • जन सेवा केंद्र लाइव कतार</div>
+  </div>
+  <div style="display:flex;gap:12px;align-items:center">
+    <div id="clock" style="font-size:18px;font-weight:700;color:#e2e8f0"></div>
+    <button class="btn" id="voiceBtn" onclick="toggleVoice()">🔊 आवाज़: बंद (चालू करें)</button>
+  </div>
+</div>
+<div class="main">
+  <div class="now">
+    <div class="now-lbl">अभी चल रहा टोकन (NOW SERVING)</div>
+    <div class="now-code" id="nowCode">---</div>
+    <div class="now-name" id="nowName">प्रतीक्षा करें...</div>
+    <div class="now-svc" id="nowSvc"></div>
+  </div>
+  <div class="queue">
+    <div class="q-title">अगली प्रतीक्षा कतार (<span id="waitCount">0</span> लोग)</div>
+    <div id="qList">कोई टोकन प्रतीक्षा में नहीं</div>
+  </div>
+</div>
+<div class="foot">
+  <div>WhatsApp पर टोकन पाने के लिए +91 82728 80987 पर "टोकन" भेजें</div>
+  <div id="stats">कुल आज: 0 | पूर्ण: 0</div>
+</div>
+<script>
+let voiceOn = false, lastSpoken = "";
+function toggleVoice(){
+  voiceOn = !voiceOn;
+  document.getElementById("voiceBtn").textContent = voiceOn ? "🔊 आवाज़: चालू है" : "🔊 आवाज़: बंद (चालू करें)";
+}
+function speak(txt){
+  if(!voiceOn || !window.speechSynthesis) return;
+  try{
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(txt);
+    u.lang = "hi-IN"; u.rate = 0.92;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+async function refreshTv(){
+  try{
+    const r = await fetch("/api/tokens");
+    const d = await r.json();
+    const toks = d.tokens || [];
+    const srv = toks.find(t => t.code === d.serving_code) || toks.find(t => t.status === "serving");
+    const waiting = toks.filter(t => t.status === "waiting");
+    const doneCnt = toks.filter(t => t.status === "done").length;
+    document.getElementById("nowCode").textContent = srv ? srv.code : "---";
+    document.getElementById("nowName").textContent = srv ? (srv.name + " जी") : "काउंटर तैयार है";
+    document.getElementById("nowSvc").textContent = srv ? srv.service : "";
+    document.getElementById("waitCount").textContent = waiting.length;
+    document.getElementById("stats").textContent = "कुल टोकन: " + toks.length + " | पूर्ण: " + doneCnt;
+    if(srv && srv.code !== lastSpoken){
+      lastSpoken = srv.code;
+      speak("टोकन नंबर " + srv.code.replace("AVN-", "") + ", " + srv.name + " जी, कृपया काउंटर पर आएं।");
+    }
+    const qEl = document.getElementById("qList");
+    if(!waiting.length){ qEl.innerHTML = "<div style='color:#94a3b8'>अभी कोई प्रतीक्षा में नहीं है</div>"; }
+    else{
+      qEl.innerHTML = waiting.slice(0, 6).map(t => `<div class="q-item"><span>${t.name}</span><span class="q-code">${t.code}</span></div>`).join("");
+    }
+  }catch(e){}
+}
+setInterval(() => { document.getElementById("clock").textContent = new Date().toLocaleTimeString("hi-IN"); }, 1000);
+setInterval(refreshTv, 4000);
+refreshTv();
+</script>
+</body></html>""", 200
+
+
 @app.route("/crm", methods=["GET"])
 def crm_hub():
     """Serve local all_in_one_csc_hub.html from repo first (always up to date), with Drive fallback."""
