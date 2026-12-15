@@ -1,3 +1,4 @@
+import threading
 import os
 import re
 import json
@@ -223,6 +224,9 @@ def health():
 
 @app.route("/cm", methods=["GET"])
 @app.route("/cm-kamal", methods=["GET"])
+@app.route("/book", methods=["GET"])
+@app.route("/appointment", methods=["GET"])
+@app.route("/token", methods=["GET"])
 def cm_kamal_booking_page():
     """Short public appointment booking page for CM Kamal Yojana."""
     return """<!DOCTYPE html>
@@ -299,12 +303,14 @@ async function bookCmToken(e){
     if(d && d.ok && d.token){
       document.getElementById("cmForm").style.display = "none";
       document.getElementById("resCode").textContent = d.token.code;
+      const waTxt = encodeURIComponent(`नमस्ते AVYAAN TECHNOLOGY! मेरा CM कमल योजना टोकन नंबर ${d.token.code} है (नाम: ${d.token.name})।`);
       document.getElementById("resMeta").innerHTML =
         `<b>नाम:</b> ${d.token.name}<br>` +
         `<b>सेवा:</b> ${d.token.service}<br>` +
         `<b>अभी चल रहा टोकन:</b> ${d.serving_code || "जल्द शुरू"}<br>` +
         `<b>आपसे आगे प्रतीक्षा में:</b> ${d.waiting_ahead} लोग<br>` +
-        (d.duplicate ? `<div style="margin-top:6px;color:#b45309;font-weight:700">ℹ️ आपका यह टोकन पहले से सक्रिय है।</div>` : "");
+        (d.duplicate ? `<div style="margin-top:6px;color:#b45309;font-weight:700">ℹ️ आपका यह टोकन पहले से सक्रिय है।</div>` : "") +
+        `<a href="https://wa.me/918272880987?text=${waTxt}" target="_blank" style="display:inline-block;margin-top:12px;padding:10px 16px;background:#16a34a;color:#fff;border-radius:12px;text-decoration:none;font-weight:800;font-size:13.5px">💬 WhatsApp पर टोकन सेव करें</a>`;
       resEl.style.display = "block";
     }else{
       errEl.textContent = (d && d.error) || "टोकन बुक नहीं हो सका, कृपया पुनः प्रयास करें।";
@@ -338,21 +344,26 @@ def api_cm_kamal_book():
     tok, st = issue_server_token(name or "ग्राहक", phone10, "CM कमल योजना", source="CM-Kamal-QR")
     waiting_ahead = sum(1 for x in st["tokens"] if x.get("status") == "waiting" and int(x.get("num", 0) or 0) < int(tok.get("num", 0) or 0))
     cur_srv = st.get("serving_code") or "जल्द शुरू"
-    try:
-        append_customer("91" + phone10, name or "ग्राहक", "CM कमल योजना", city)
-    except Exception:
-        pass
-    wa_msg = (
-        f"🪷 *AVYAAN TECHNOLOGY — CM कमल योजना टोकन*\n\n"
-        f"नमस्ते {tok['name']} जी! 🙏\n"
-        f"आपका टोकन नंबर: *{tok['code']}*\n"
-        f"सेवा: CM कमल योजना\n"
-        f"अभी चल रहा टोकन: *{cur_srv}*\n"
-        f"आपसे आगे प्रतीक्षा में: *{waiting_ahead}* लोग\n\n"
-        f"📍 76 कुंवरपुर, बरेली"
-    )
-    wa_res = send_whatsapp_smart("91" + phone10, wa_msg, template_params=[tok["name"], tok["code"], "CM कमल योजना", cur_srv, str(waiting_ahead)])
-    return jsonify({"ok": True, "duplicate": False, "token": tok, "serving_code": cur_srv, "waiting_ahead": waiting_ahead, "wa_result": wa_res}), 200
+    def _bg_notify():
+        try:
+            append_customer("91" + phone10, name or "ग्राहक", "CM कमल योजना", city)
+        except Exception:
+            pass
+        try:
+            wa_msg = (
+                f"🪷 *AVYAAN TECHNOLOGY — CM कमल योजना टोकन*\n\n"
+                f"नमस्ते {tok['name']} जी! 🙏\n"
+                f"आपका टोकन नंबर: *{tok['code']}*\n"
+                f"सेवा: CM कमल योजना\n"
+                f"अभी चल रहा टोकन: *{cur_srv}*\n"
+                f"आपसे आगे प्रतीक्षा में: *{waiting_ahead}* लोग\n\n"
+                f"📍 76 कुंवरपुर, बरेली"
+            )
+            send_whatsapp_smart("91" + phone10, wa_msg, template_params=[tok["name"], tok["code"], "CM कमल योजना", cur_srv, str(waiting_ahead)])
+        except Exception:
+            pass
+    threading.Thread(target=_bg_notify, daemon=True).start()
+    return jsonify({"ok": True, "duplicate": False, "token": tok, "serving_code": cur_srv, "waiting_ahead": waiting_ahead}), 200
 
 
 @app.route("/tv", methods=["GET"])
