@@ -1,4 +1,5 @@
 import os
+import re
 import json
 import datetime
 from collections import deque
@@ -595,6 +596,40 @@ def send_android_sms(phone10: str, message_text: str, sms_token: str = "", sms_u
         return {"ok": ok, "status_code": r.status_code, "body": r.text[:200]}
     except Exception as e:
         return {"ok": False, "error": str(e)}
+
+
+UPI_PAYMENT_EVENTS = []
+
+
+@app.route("/api/upi-webhook", methods=["GET", "POST"])
+def api_upi_webhook():
+    """Receive UPI credit SMS/notification from shop Android phone and serve latest event to CRM Soundbox."""
+    if request.method == "GET":
+        latest = UPI_PAYMENT_EVENTS[-1] if UPI_PAYMENT_EVENTS else None
+        return jsonify({"ok": True, "latest": latest, "count": len(UPI_PAYMENT_EVENTS)}), 200
+    payload = request.get_json(silent=True) or {}
+    raw_text = str(payload.get("text") or payload.get("message") or "").strip()
+    amt = payload.get("amount")
+    if amt is None and raw_text:
+        m = re.search(r"(?:rs\.?|inr|₹)\s*([0-9]+(?:\.[0-9]{1,2})?)", raw_text, re.I)
+        if m:
+            amt = m.group(1)
+    try:
+        amt_val = float(amt) if amt is not None else 0.0
+    except Exception:
+        amt_val = 0.0
+    if amt_val <= 0:
+        return jsonify({"ok": False, "error": "Amount not found"}), 400
+    ev = {
+        "id": f"upi_{int(datetime.datetime.now().timestamp() * 1000)}",
+        "amount": int(amt_val) if amt_val.is_integer() else round(amt_val, 2),
+        "payer": str(payload.get("payer", "")).strip(),
+        "time": datetime.datetime.now().strftime("%H:%M:%S"),
+    }
+    UPI_PAYMENT_EVENTS.append(ev)
+    if len(UPI_PAYMENT_EVENTS) > 50:
+        del UPI_PAYMENT_EVENTS[:-50]
+    return jsonify({"ok": True, "event": ev}), 200
 
 
 @app.route("/api/send-sms", methods=["POST"])
