@@ -44,7 +44,7 @@
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <h1 class="font-extrabold text-base sm:text-lg tracking-tight tracking-wide">AVYAAN TECHNOLOGY <span class="ml-2 px-2 py-0.5 text-[10px] rounded-full bg-emerald-500 text-white font-bold align-middle">NO-POPUP v3.0</span></h1>
+                        <h1 class="font-extrabold text-base sm:text-lg tracking-tight tracking-wide">AVYAAN TECHNOLOGY <span id="waModeBadge" class="ml-2 px-2 py-0.5 text-[10px] rounded-full bg-amber-500 text-white font-bold align-middle">HYBRID POPUP -> AUTO</span></h1>
                         <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-extrabold">CSC Hub Pro</span>
                     </div>
                     <p class="text-[11px] text-emerald-400 font-semibold flex items-center gap-1.5">
@@ -2508,10 +2508,14 @@
             showToast("नया टोकन कटा: " + code + " (" + name + ")", "success");
 
             const autoWa = document.getElementById("tokAutoWa") && document.getElementById("tokAutoWa").checked;
+            const useBackgroundAuto = !!window._waAutoReady;
+            if (autoWa && phone && phone.length === 10 && !useBackgroundAuto) {
+                shareTokenWhatsApp(code);
+            }
             fetch("/api/tokens", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ action: "add", token: tok, date: st.date, send_whatsapp: !!autoWa })
+                body: JSON.stringify({ action: "add", token: tok, date: st.date, send_whatsapp: !!(autoWa && useBackgroundAuto) })
             })
             .then(r => r.json())
             .then(res => {
@@ -2612,32 +2616,30 @@
             showToast("टोकन काउंटर रीसेट हो गया (AVN-001 से शुरू)", "success");
         }
 
-        async function shareTokenWhatsApp(code) {
+                window._waAutoReady = false;
+        function updateAutoWaBadge() {
+            const el = document.getElementById("waModeBadge");
+            if (!el) return;
+            if (window._waAutoReady) {
+                el.textContent = "AUTO-WA LIVE (NO POPUP)";
+                el.className = "ml-2 px-2 py-0.5 text-[10px] rounded-full bg-emerald-500 text-white font-bold align-middle";
+            } else {
+                el.textContent = "HYBRID POPUP -> AUTO";
+                el.className = "ml-2 px-2 py-0.5 text-[10px] rounded-full bg-amber-500 text-white font-bold align-middle";
+            }
+        }
+
+        function shareTokenWhatsApp(code) {
             const st = loadTokenState();
             const t = st.tokens.find(x => x.code === code);
             if (!t) return;
-            if (!t.phone || t.phone.length !== 10) {
-                showToast("इस टोकन में 10-अंकों का मोबाइल नंबर नहीं है।", "warning");
-                return;
-            }
             const waitingAhead = st.tokens.filter(x => x.status === "waiting" && x.num < t.num).length;
             const cur = st.tokens.find(x => x.status === "serving");
             const msg = `🎫 *AVYAAN TECHNOLOGY (CSC Hub)*\n\nनमस्ते ${t.name} जी,\nआपका टोकन नंबर: *${t.code}*\nसेवा: ${t.service}\nअभी चल रहा टोकन: ${cur ? cur.code : "जल्द शुरू"}\nआपसे आगे प्रतीक्षा में: ${waitingAhead} लोग\n\n📍 76 कुंवरपुर, बरेली`;
-            try {
-                const res = await fetch("/api/send-whatsapp", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ phone: t.phone, message: msg })
-                });
-                const data = await res.json();
-                if (data && data.ok) {
-                    showToast("📲 WhatsApp मैसेज बैकग्राउंड में भेज दिया गया! (No Popup)", "success");
-                } else {
-                    showToast("ℹ️ बैकग्राउंड WhatsApp ब्लॉक हुआ (Meta 24h नियम: ग्राहक ने 24h में बोट को मैसेज नहीं किया)", "warning");
-                }
-            } catch (err) {
-                showToast("बैकग्राउंड सर्वर से कनेक्ट नहीं हो सका।", "warning");
-            }
+            const url = t.phone && t.phone.length === 10
+                ? `https://wa.me/91${t.phone}?text=${encodeURIComponent(msg)}`
+                : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            window.open(url, "_blank");
         }
 
         function printTokenSlip(code) {

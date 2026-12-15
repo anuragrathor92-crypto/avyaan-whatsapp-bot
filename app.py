@@ -86,6 +86,40 @@ RECENT_USER_CHATS = {}
 LAST_WA_STATUSES = []
 
 
+WABA_ID = os.environ.get("WABA_ID", "").strip()
+TEMPLATE_STATUS_CACHE = {"approved": False, "checked_at": 0.0, "status": "UNKNOWN"}
+
+
+def check_template_approved(force: bool = False) -> bool:
+    """Check Meta Graph API (cached 60s) if WHATSAPP_TEMPLATE_NAME is APPROVED."""
+    import time
+    if not WHATSAPP_TEMPLATE_NAME:
+        return False
+    now = time.time()
+    if not force and (now - TEMPLATE_STATUS_CACHE["checked_at"]) < 60:
+        return TEMPLATE_STATUS_CACHE["approved"]
+    TEMPLATE_STATUS_CACHE["checked_at"] = now
+    if WABA_ID and WHATSAPP_TOKEN:
+        try:
+            url = f"https://graph.facebook.com/v25.0/{WABA_ID}/message_templates"
+            r = requests.get(
+                url,
+                headers={"Authorization": f"Bearer {WHATSAPP_TOKEN}"},
+                params={"name": WHATSAPP_TEMPLATE_NAME},
+                timeout=8,
+            )
+            data = r.json() if r.status_code == 200 else {}
+            for item in data.get("data", []):
+                if item.get("name") == WHATSAPP_TEMPLATE_NAME:
+                    st = str(item.get("status", "")).upper()
+                    TEMPLATE_STATUS_CACHE["status"] = st
+                    TEMPLATE_STATUS_CACHE["approved"] = (st == "APPROVED")
+                    return TEMPLATE_STATUS_CACHE["approved"]
+        except Exception:
+            pass
+    return TEMPLATE_STATUS_CACHE["approved"]
+
+
 def is_within_24h_window(phone: str) -> bool:
     ts = RECENT_USER_CHATS.get(phone)
     if not ts:
@@ -126,6 +160,8 @@ def send_whatsapp_smart(to_phone: str, message_text: str, template_params=None) 
     if WHATSAPP_TEMPLATE_NAME and not is_within_24h_window(to_phone):
         res = send_whatsapp_template(to_phone, WHATSAPP_TEMPLATE_NAME, params=template_params)
         if isinstance(res, dict) and "messages" in res:
+            TEMPLATE_STATUS_CACHE["approved"] = True
+            TEMPLATE_STATUS_CACHE["status"] = "APPROVED"
             res["_mode"] = "template"
             return res
         tpl_err = res
@@ -282,6 +318,8 @@ def api_wa_debug():
         "token_configured": bool(WHATSAPP_TOKEN),
         "phone_number_id_configured": bool(PHONE_NUMBER_ID),
         "template_name": WHATSAPP_TEMPLATE_NAME or "(not set - 24h window rule applies)",
+        "auto_wa_ready": check_template_approved(),
+        "template_status": TEMPLATE_STATUS_CACHE.get("status", "UNKNOWN"),
         "template_lang": WHATSAPP_TEMPLATE_LANG,
         "active_24h_customers_count": len(RECENT_USER_CHATS),
         "recent_delivery_statuses": LAST_WA_STATUSES[-15:],
@@ -331,7 +369,11 @@ def api_send_whatsapp():
 def handle_tokens_api():
     st = ensure_today_token_state()
     if request.method == "GET":
-        return jsonify(st), 200
+        ready = check_template_approved()
+        out = dict(st)
+        out["auto_wa_ready"] = ready
+        out["template_status"] = TEMPLATE_STATUS_CACHE.get("status", "UNKNOWN")
+        return jsonify(out), 200
     payload = request.get_json(silent=True) or {}
     action = payload.get("action", "")
     wa_result = None
