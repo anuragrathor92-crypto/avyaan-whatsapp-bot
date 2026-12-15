@@ -35,10 +35,18 @@ TOKEN_STATE = {"date": "", "last_num": 0, "serving_code": "", "tokens": []}
 def ensure_today_token_state():
     today = datetime.datetime.now().strftime("%Y-%m-%d")
     if TOKEN_STATE.get("date") != today:
+        pending = [t for t in TOKEN_STATE.get("tokens", []) if t.get("status") in ("waiting", "serving")]
         TOKEN_STATE["date"] = today
-        TOKEN_STATE["last_num"] = 0
-        TOKEN_STATE["serving_code"] = ""
-        TOKEN_STATE["tokens"] = []
+        if pending:
+            TOKEN_STATE["tokens"] = pending
+            max_num = max([int(t.get("num", 0) or 0) for t in pending] + [int(TOKEN_STATE.get("last_num", 0) or 0)])
+            TOKEN_STATE["last_num"] = max_num
+            if not any(t.get("code") == TOKEN_STATE.get("serving_code") for t in pending):
+                TOKEN_STATE["serving_code"] = ""
+        else:
+            TOKEN_STATE["last_num"] = 0
+            TOKEN_STATE["serving_code"] = ""
+            TOKEN_STATE["tokens"] = []
     return TOKEN_STATE
 
 

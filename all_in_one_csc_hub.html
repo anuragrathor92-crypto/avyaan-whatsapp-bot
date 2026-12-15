@@ -2446,8 +2446,24 @@
                 const raw = localStorage.getItem(TOKEN_STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    if (parsed && parsed.date === today && Array.isArray(parsed.tokens)) {
-                        return parsed;
+                    if (parsed && Array.isArray(parsed.tokens)) {
+                        if (parsed.date === today) {
+                            return parsed;
+                        }
+                        // Carry forward incomplete (waiting/serving) appointments to the new day!
+                        const pending = parsed.tokens.filter(t => t && (t.status === "waiting" || t.status === "serving"));
+                        if (pending.length > 0) {
+                            const maxNum = pending.reduce((mx, t) => Math.max(mx, Number(t.num || 0)), Number(parsed.lastNum || 0));
+                            const srvOk = pending.some(t => t.code === parsed.servingCode);
+                            const carried = {
+                                date: today,
+                                lastNum: maxNum,
+                                servingCode: srvOk ? parsed.servingCode : "",
+                                tokens: pending
+                            };
+                            saveTokenState(carried);
+                            return carried;
+                        }
                     }
                 }
             } catch (e) {}
