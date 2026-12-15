@@ -122,19 +122,31 @@ def send_whatsapp_template(to_phone: str, template_name: str, params=None, lang_
 
 def send_whatsapp_smart(to_phone: str, message_text: str, template_params=None) -> dict:
     """Send free-form text if inside 24h window (or no template set), else send approved Utility Template."""
+    tpl_err = None
     if WHATSAPP_TEMPLATE_NAME and not is_within_24h_window(to_phone):
         res = send_whatsapp_template(to_phone, WHATSAPP_TEMPLATE_NAME, params=template_params)
         if isinstance(res, dict) and "messages" in res:
             res["_mode"] = "template"
             return res
+        tpl_err = res
+        LAST_WA_STATUSES.append({
+            "to": to_phone,
+            "status": "template_api_error",
+            "errors": [res.get("error", res) if isinstance(res, dict) else str(res)],
+            "time": datetime.datetime.now().strftime("%H:%M:%S"),
+        })
+        if len(LAST_WA_STATUSES) > 50:
+            del LAST_WA_STATUSES[:-50]
     res = send_whatsapp_text(to_phone, message_text)
-    if isinstance(res, dict) and "error" in res and WHATSAPP_TEMPLATE_NAME:
+    if isinstance(res, dict) and "error" in res and WHATSAPP_TEMPLATE_NAME and not tpl_err:
         tpl_res = send_whatsapp_template(to_phone, WHATSAPP_TEMPLATE_NAME, params=template_params)
         if isinstance(tpl_res, dict) and "messages" in tpl_res:
             tpl_res["_mode"] = "template_fallback"
             return tpl_res
     if isinstance(res, dict):
         res["_mode"] = "text"
+        if tpl_err:
+            res["_template_error"] = tpl_err
     return res
 
 
