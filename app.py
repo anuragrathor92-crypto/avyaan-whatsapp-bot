@@ -255,12 +255,6 @@ input:focus{border-color:#ea580c}
     <h1>🪷 CM कमल योजना — ऑनलाइन टोकन</h1>
     <p>AVYAAN TECHNOLOGY • 76 कुंवरपुर, बरेली</p>
   </div>
-  <div class="docs">
-    <b>📋 साथ लाने वाले ज़रूरी दस्तावेज़:</b><br>
-    • आधार कार्ड व राशन कार्ड / फैमिली ID<br>
-    • बैंक पासबुक व 2 पासपोर्ट फोटो<br>
-    • आधार से लिंक मोबाइल नंबर
-  </div>
   <form id="cmForm" onsubmit="bookCmToken(event)">
     <label>पूरा नाम *</label>
     <input id="cmName" type="text" required placeholder="जैसे: राकेश कुमार">
