@@ -301,10 +301,15 @@ def api_send_whatsapp():
             f"स्थिति: *{status}*{due_line}\n\n"
             f"📍 76 कुंवरपुर, बरेली | 📞 9557777987"
         )
+    st_tok = ensure_today_token_state()
+    cur_srv_now = st_tok.get("serving_code") or "जल्द शुरू"
+    wait_cnt_now = sum(1 for x in st_tok["tokens"] if x.get("status") == "waiting")
     tpl_params = [
         str(payload.get("name", "ग्राहक")).strip() or "ग्राहक",
-        str(payload.get("service", "CSC सेवा")).strip() or "CSC सेवा",
-        str(payload.get("status", "कन्फर्म")).strip() or "कन्फर्म",
+        str(payload.get("token_code", payload.get("status", "रजिस्टर्ड"))).strip() or "रजिस्टर्ड",
+        str(payload.get("service", "अन्य CSC सेवा")).strip() or "अन्य CSC सेवा",
+        cur_srv_now,
+        str(wait_cnt_now),
     ]
     res = send_whatsapp_smart(to_phone, msg, template_params=tpl_params)
     ok = isinstance(res, dict) and ("messages" in res)
@@ -341,7 +346,7 @@ def handle_tokens_api():
                     f"आपसे आगे प्रतीक्षा में: *{waiting_ahead}* लोग\n\n"
                     f"📍 76 कुंवरपुर, बरेली"
                 )
-                wa_result = send_whatsapp_smart("91" + phone10, wa_msg, template_params=[tok.get("name", "ग्राहक"), f"टोकन {tok.get('code')} ({tok.get('service', 'CSC')})", "कन्फर्म"])
+                wa_result = send_whatsapp_smart("91" + phone10, wa_msg, template_params=[tok.get("name", "ग्राहक"), tok.get("code", "AVN-001"), tok.get("service", "अन्य CSC सेवा"), cur_srv, str(waiting_ahead)])
     elif action == "serve":
         code = payload.get("code", "")
         served_tok = None
@@ -363,7 +368,7 @@ def handle_tokens_api():
                     f"कृपया तुरंत काउंटर पर आएं!\n\n"
                     f"📍 76 कुंवरपुर, बरेली"
                 )
-                wa_result = send_whatsapp_smart("91" + p10, call_msg, template_params=[served_tok.get("name", "ग्राहक"), f"टोकन {served_tok.get('code')}", "काउंटर पर आएं"])
+                wa_result = send_whatsapp_smart("91" + p10, call_msg, template_params=[served_tok.get("name", "ग्राहक"), served_tok.get("code", ""), served_tok.get("service", "CSC सेवा"), served_tok.get("code", ""), "0 (अभी काउंटर पर आएं)"])
 
             # Notify next waiting customer to get ready
             waiting_list = [x for x in st["tokens"] if x.get("status") == "waiting"]
