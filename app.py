@@ -325,6 +325,46 @@ def api_wa_debug():
         "recent_delivery_statuses": LAST_WA_STATUSES[-15:],
     }), 200
 
+SMS_GATEWAY_URL = os.environ.get("SMS_GATEWAY_URL", "https://www.traccar.org/sms/").strip() or "https://www.traccar.org/sms/"
+SMS_GATEWAY_TOKEN = os.environ.get("SMS_GATEWAY_TOKEN", "").strip()
+
+
+def send_android_sms(phone10: str, message_text: str, sms_token: str = "", sms_url: str = "") -> dict:
+    """Send free SMS via user's own Android SIM using Traccar SMS Gateway."""
+    tok = (sms_token or SMS_GATEWAY_TOKEN).strip()
+    url = (sms_url or SMS_GATEWAY_URL).strip() or "https://www.traccar.org/sms/"
+    p10 = "".join(ch for ch in str(phone10) if ch.isdigit())[-10:]
+    if not tok:
+        return {"ok": False, "error": "SMS token not set"}
+    if len(p10) != 10:
+        return {"ok": False, "error": "Invalid 10-digit phone"}
+    try:
+        r = requests.post(
+            url,
+            headers={"Authorization": tok, "Content-Type": "application/json"},
+            json={"to": "+91" + p10, "message": message_text},
+            timeout=12,
+        )
+        ok = 200 <= r.status_code < 300
+        return {"ok": ok, "status_code": r.status_code, "body": r.text[:200]}
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
+
+
+@app.route("/api/send-sms", methods=["POST"])
+def api_send_sms():
+    payload = request.get_json(silent=True) or {}
+    phone = payload.get("phone", "")
+    msg = str(payload.get("message", "")).strip()
+    if not msg:
+        name = str(payload.get("name", "Grahak")).strip() or "Grahak"
+        service = str(payload.get("service", "CSC Seva")).strip() or "CSC Seva"
+        status = str(payload.get("status", "Confirm")).strip() or "Confirm"
+        msg = f"AVYAAN TECHNOLOGY: Namaste {name} ji, aapki seva {service} ({status}) darj ho gayi hai. - 76 Kunwarpur, Bareilly"
+    res = send_android_sms(phone, msg, sms_token=payload.get("sms_token", ""), sms_url=payload.get("sms_url", ""))
+    return jsonify(res), (200 if res.get("ok") else 400)
+
+
 @app.route("/api/send-whatsapp", methods=["POST"])
 def api_send_whatsapp():
     """Send background WhatsApp message from CRM without any browser popup."""
@@ -377,6 +417,7 @@ def handle_tokens_api():
     payload = request.get_json(silent=True) or {}
     action = payload.get("action", "")
     wa_result = None
+    sms_result = None
 
     if action == "reset":
         st["last_num"] = 0
@@ -401,6 +442,11 @@ def handle_tokens_api():
                     f"📍 76 कुंवरपुर, बरेली"
                 )
                 wa_result = send_whatsapp_smart("91" + phone10, wa_msg, template_params=[tok.get("name", "ग्राहक"), tok.get("code", "AVN-001"), tok.get("service", "अन्य CSC सेवा"), cur_srv, str(waiting_ahead)])
+            if payload.get("send_sms") and len(phone10) == 10:
+                cur_srv = st.get("serving_code") or "Jald Shuru"
+                waiting_ahead = sum(1 for x in st["tokens"] if x.get("status") == "waiting" and x.get("num", 0) < int(tok.get("num", 0) or 0))
+                sms_msg = f"AVYAAN TECHNOLOGY: Namaste {tok.get('name', 'Grahak')} ji, Token: {tok.get('code')}, Seva: {tok.get('service', 'CSC')}, Chal raha: {cur_srv}, Aage: {waiting_ahead} log. - Bareilly"
+                sms_result = send_android_sms(phone10, sms_msg, sms_token=payload.get("sms_token", ""), sms_url=payload.get("sms_url", ""))
     elif action == "serve":
         code = payload.get("code", "")
         served_tok = None
@@ -423,6 +469,11 @@ def handle_tokens_api():
                     f"📍 76 कुंवरपुर, बरेली"
                 )
                 wa_result = send_whatsapp_smart("91" + p10, call_msg, template_params=[served_tok.get("name", "ग्राहक"), served_tok.get("code", ""), served_tok.get("service", "CSC सेवा"), served_tok.get("code", ""), "0 (अभी काउंटर पर आएं)"])
+        if payload.get("send_sms") and served_tok:
+            p10_s = str(served_tok.get("phone", "")).strip()
+            if len(p10_s) == 10:
+                sms_call = f"AVYAAN TECHNOLOGY: Namaste {served_tok.get('name', 'Grahak')} ji, aapka Token {served_tok.get('code')} abhi counter par bulaya ja raha hai. Kripya turant counter par aayein!"
+                sms_result = send_android_sms(p10_s, sms_call, sms_token=payload.get("sms_token", ""), sms_url=payload.get("sms_url", ""))
 
             # Notify next waiting customer to get ready
             waiting_list = [x for x in st["tokens"] if x.get("status") == "waiting"]
@@ -458,7 +509,7 @@ def handle_tokens_api():
                 )
                 wa_result = send_whatsapp_text("91" + p10, done_msg)
 
-    return jsonify({"status": "ok", "state": st, "wa_result": wa_result}), 200
+    return jsonify({"status": "ok", "state": st, "wa_result": wa_result, "sms_result": sms_result}), 200
 
 
 @app.route("/webhook", methods=["GET"])

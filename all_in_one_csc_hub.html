@@ -610,6 +610,16 @@
                             <input id="tokAutoWa" type="checkbox" checked class="w-4 h-4 accent-emerald-600">
                             <span>📲 मोबाइल नंबर होने पर टोकन कटते ही WhatsApp भेजें</span>
                         </label>
+                        <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 space-y-2">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input id="tokAutoSms" type="checkbox" onchange="saveSmsSettings()" class="w-4 h-4 accent-sky-600 rounded">
+                                <span class="text-xs font-bold text-sky-900">💬 अपने Android सिम से ऑटो-SMS भी भेजें (₹0 • Traccar SMS)</span>
+                            </label>
+                            <div class="flex gap-1.5">
+                                <input id="tokSmsToken" type="text" onchange="saveSmsSettings()" placeholder="Traccar SMS Token यहाँ पेस्ट करें" class="flex-1 px-2.5 py-1.5 rounded-lg border border-sky-300 bg-white text-xs outline-none">
+                                <button type="button" onclick="testAndroidSms()" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold">टेस्ट</button>
+                            </div>
+                        </div>
                         <div class="grid grid-cols-2 gap-2 pt-2">
                             <button onclick="issueNewToken(false)" class="py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold rounded-xl text-sm shadow flex items-center justify-center gap-2 transition">
                                 <i class="fa-solid fa-plus-circle"></i><span>टोकन काटें</span>
@@ -923,6 +933,7 @@
             document.getElementById("autoSyncLabel").textContent = autoSyncEnabled ? "Auto-Sync: ON" : "Auto-Sync: OFF";
             if (autoSyncEnabled) {
                 startAutoSyncTimer();
+            loadSmsSettings();
             renderTokenBoard();
             syncTokensFromServer(false);
             setInterval(() => syncTokensFromServer(false), 15000);
@@ -2515,7 +2526,7 @@
             fetch("/api/tokens", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ action: "add", token: tok, date: st.date, send_whatsapp: !!(autoWa && useBackgroundAuto) })
+                body: JSON.stringify({ action: "add", token: tok, date: st.date, send_whatsapp: !!(autoWa && useBackgroundAuto), send_sms: !!(document.getElementById("tokAutoSms") && document.getElementById("tokAutoSms").checked), sms_token: (document.getElementById("tokSmsToken") && document.getElementById("tokSmsToken").value || "").trim() })
             })
             .then(r => r.json())
             .then(res => {
@@ -2627,6 +2638,41 @@
                 el.textContent = "HYBRID POPUP -> AUTO";
                 el.className = "ml-2 px-2 py-0.5 text-[10px] rounded-full bg-amber-500 text-white font-bold align-middle";
             }
+        }
+
+                function saveSmsSettings() {
+            try {
+                const enabled = !!(document.getElementById("tokAutoSms") && document.getElementById("tokAutoSms").checked);
+                const tok = (document.getElementById("tokSmsToken") && document.getElementById("tokSmsToken").value || "").trim();
+                localStorage.setItem("avyaan_sms_enabled", enabled ? "1" : "0");
+                localStorage.setItem("avyaan_sms_token", tok);
+            } catch (e) {}
+        }
+        function loadSmsSettings() {
+            try {
+                const en = localStorage.getItem("avyaan_sms_enabled") === "1";
+                const tk = localStorage.getItem("avyaan_sms_token") || "";
+                const cb = document.getElementById("tokAutoSms");
+                const inp = document.getElementById("tokSmsToken");
+                if (cb) cb.checked = en;
+                if (inp && tk) inp.value = tk;
+            } catch (e) {}
+        }
+        async function testAndroidSms() {
+            saveSmsSettings();
+            const tok = (document.getElementById("tokSmsToken") && document.getElementById("tokSmsToken").value || "").trim();
+            if (!tok) { showToast("पहले Traccar SMS Token डालें।", "warning"); return; }
+            const phone = cleanPhone10(document.getElementById("tokCustPhone").value) || "9557777987";
+            try {
+                const res = await fetch("/api/send-sms", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ phone: phone, sms_token: tok, message: "AVYAAN TECHNOLOGY: Android Auto-SMS Test OK!" })
+                });
+                const d = await res.json();
+                if (d && d.ok) showToast("💬 टेस्ट SMS आपके सिम से भेज दिया गया!", "success");
+                else showToast("SMS एरर: " + (d.error || d.body || "Token जांचें"), "warning");
+            } catch (e) { showToast("SMS सर्वर एरर।", "warning"); }
         }
 
         function shareTokenWhatsApp(code) {
