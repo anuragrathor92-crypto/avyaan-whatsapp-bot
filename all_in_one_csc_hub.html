@@ -3,17 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>अव्यान टेक्नोलॉजी — सही काम (All-in-One CSC Hub)</title>
-    <!-- Tailwind CSS -->
+    <title>AVYAAN TECHNOLOGY — CSC Hub Pro</title>
+    <link id="appFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%234338ca'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Ccircle cx='398' cy='114' r='54' fill='%23fbbf24'/%3E%3Cpath d='M374 114l16 16 32-34' stroke='%230f172a' stroke-width='14' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ctext x='256' y='345' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='270' fill='%23ffffff'%3EA%3C/text%3E%3C/svg%3E">
+    <link id="appTouchIcon" rel="apple-touch-icon" href="">
+    <link id="appManifest" rel="manifest" href="">
+    <meta name="theme-color" content="#0f172a">
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & Noto Sans Devanagari -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- QRCode.js for Live Dynamic SBI UPI QR -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <style>
-        body { font-family: 'Inter', 'Noto Sans Devanagari', sans-serif; }
+        body { font-family: 'Inter', 'Noto Sans Devanagari', sans-serif; background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%); }
+        .premium-card { background: rgba(255,255,255,0.96); backdrop-filter: blur(8px); transition: transform 0.18s ease, box-shadow 0.18s ease; }
+        .premium-card:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.12); }
         @media print {
             .no-print { display: none !important; }
             .print-only { display: block !important; }
@@ -26,32 +30,50 @@
     <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm w-full pointer-events-none no-print"></div>
 
     <!-- ==================== TOP HEADER ==================== -->
-    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40 no-print">
+    <header class="bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 text-white shadow-xl sticky top-0 z-40 border-b border-indigo-500/20 no-print">
         <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <!-- Brand Info -->
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-extrabold text-xl shadow-md">A</div>
+                <div class="w-11 h-11 rounded-xl shadow-md overflow-hidden shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="w-full h-full">
+                        <defs><linearGradient id="avG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#4338ca"/></linearGradient></defs>
+                        <rect width="512" height="512" rx="112" fill="url(#avG)"/>
+                        <circle cx="398" cy="114" r="54" fill="#fbbf24"/>
+                        <path d="M374 114l16 16 32-34" stroke="#0f172a" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        <text x="256" y="345" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="270" fill="#ffffff">A</text>
+                    </svg>
+                </div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <h1 class="font-extrabold text-base sm:text-lg tracking-tight">अव्यान टेक्नोलॉजी</h1>
-                        <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-extrabold">सही काम</span>
+                        <h1 class="font-extrabold text-base sm:text-lg tracking-tight tracking-wide">AVYAAN TECHNOLOGY</h1>
+                        <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-extrabold">CSC Hub Pro</span>
                     </div>
                     <p class="text-[11px] text-emerald-400 font-semibold flex items-center gap-1.5">
                         <span id="cloudDot" class="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
-                        <span id="cloudStatusText">Google Sheet लाइव कनेक्टेड (76 कुंवरपुर, बरेली)</span>
+                        <span id="cloudStatusText">Google Sheet ऑटो-सिंक सक्रिय (76 कुंवरपुर, बरेली)</span>
                     </p>
                 </div>
             </div>
 
-            <!-- Action Buttons -->
             <div class="flex flex-wrap items-center gap-2">
-                <button onclick="syncFromGoogleCloudNow()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm">
+                <button id="autoSyncBtn" onclick="toggleAutoSync()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-400 text-xs font-bold flex items-center gap-1.5 border border-emerald-500/40 transition-all">
+                    <i class="fa-solid fa-bolt"></i>
+                    <span id="autoSyncLabel">Auto-Sync: ON</span>
+                </button>
+                <button onclick="syncFromGoogleCloudNow(true)" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm">
                     <i class="fa-solid fa-rotate"></i>
                     <span>Sheet सिंक</span>
                 </button>
                 <button onclick="openSbiQrModal('', 0, '')" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm">
                     <i class="fa-solid fa-qrcode"></i>
                     <span>SBI QR</span>
+                </button>
+                <button onclick="switchTab('cscdesk'); openProTool('wa_clear_print')" class="px-3 py-2 rounded-xl bg-pink-600 hover:bg-pink-500 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm" title="WhatsApp इमेज/PDF ऑटो-क्लीन व प्रिंट">
+                    <i class="fa-solid fa-print"></i>
+                    <span>डॉक्यूमेंट प्रिंट</span>
+                </button>
+                <button onclick="lockCrmScreen()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-amber-400/30 transition-all" title="स्क्रीन लॉक (PIN)">
+                    <i class="fa-solid fa-lock"></i>
+                    <span>लॉक</span>
                 </button>
                 <button onclick="openCustomerModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm">
                     <i class="fa-solid fa-user-plus"></i>
@@ -60,20 +82,26 @@
             </div>
         </div>
 
-        <!-- Navigation Tabs -->
+        <!-- Navigation Tabs (5 Organized Sections - Zero Scrollbar) -->
         <div class="bg-slate-950/70 border-t border-slate-800">
-            <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-2 overflow-x-auto">
-                <button onclick="switchTab('customers')" data-tab="customers" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-blue-600 text-white flex items-center gap-2 shrink-0">
-                    <i class="fa-solid fa-users"></i><span>ग्राहक हब</span>
+            <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center gap-2">
+                <button onclick="switchTab('customers')" data-tab="customers" class="nav-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-blue-600 text-white flex items-center gap-2">
+                    <i class="fa-solid fa-users"></i><span>1. ग्राहक हब</span>
                 </button>
-                <button onclick="switchTab('upi')" data-tab="upi" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-300 hover:bg-slate-800 hover:text-white flex items-center gap-2 shrink-0">
-                    <i class="fa-solid fa-qrcode text-emerald-400"></i><span>SBI UPI QR व फ्रॉड शील्ड</span>
+                <button onclick="switchTab('payments')" data-tab="payments" class="nav-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-300 hover:bg-slate-800 hover:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-qrcode text-emerald-400"></i><span>2. पेमेंट व रसीद</span>
                 </button>
-                <button onclick="switchTab('receipt')" data-tab="receipt" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-300 hover:bg-slate-800 hover:text-white flex items-center gap-2 shrink-0">
-                    <i class="fa-solid fa-building-columns text-amber-400"></i><span>बैंक / AEPS रसीद</span>
+                <button onclick="switchTab('cscdesk')" data-tab="cscdesk" class="nav-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-300 hover:bg-slate-800 hover:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-screwdriver-wrench text-pink-400"></i><span>3. CSC टूल्स, रेट व गाइड</span>
                 </button>
-                <button onclick="switchTab('closing')" data-tab="closing" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-300 hover:bg-slate-800 hover:text-white flex items-center gap-2 shrink-0">
-                    <i class="fa-solid fa-calculator text-sky-400"></i><span>शाम का हिसाब</span>
+                <button onclick="switchTab('bot')" data-tab="bot" class="nav-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-300 hover:bg-slate-800 hover:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-robot text-teal-400"></i><span>4. WhatsApp बॉट</span>
+                </button>
+                <button onclick="switchTab('closing')" data-tab="closing" class="nav-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-300 hover:bg-slate-800 hover:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-calculator text-sky-400"></i><span>5. शाम का हिसाब</span>
+                </button>
+                <button onclick="switchTab('tokens')" data-tab="tokens" class="nav-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-300 hover:bg-slate-800 hover:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-ticket text-amber-400"></i><span>6. टोकन सिस्टम</span>
                 </button>
             </div>
         </div>
@@ -84,7 +112,6 @@
 
         <!-- ==================== TAB 1: CUSTOMERS HUB ==================== -->
         <section id="tab-customers" class="tab-panel space-y-5 no-print">
-            <!-- Stats Cards -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
                     <p class="text-xs font-bold text-slate-500">कुल ग्राहक</p>
@@ -104,12 +131,11 @@
                 </div>
             </div>
 
-            <!-- Search & Filters -->
             <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
                     <div class="relative flex-1 min-w-[200px]">
                         <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
-                        <input type="text" id="searchInput" oninput="renderCustomersTable()" placeholder="नाम या 10-अंक मोबाइल नंबर खोजें..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        <input type="text" id="searchInput" oninput="renderCustomersTable()" placeholder="नाम, सेवा या 10-अंक मोबाइल नंबर खोजें..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
                     </div>
                     <select id="filterStatus" onchange="renderCustomersTable()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
                         <option value="All">सभी स्टेटस</option>
@@ -129,7 +155,6 @@
                 </div>
             </div>
 
-            <!-- Customers Table -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-sm">
@@ -148,9 +173,13 @@
             </div>
         </section>
 
-        <!-- ==================== TAB 2: SBI UPI QR & FRAUD SHIELD ==================== -->
-        <section id="tab-upi" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6 no-print">
-            <!-- Left: Live Dynamic SBI QR -->
+        <!-- ==================== TAB 2: PAYMENTS & RECEIPT (ORGANIZED) ==================== -->
+        <section id="tab-payments" class="tab-panel hidden space-y-5">
+            <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm no-print">
+                <button onclick="switchSubTab('payments', 'sub-upi', this)" class="sub-btn-payments px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white"><i class="fa-solid fa-qrcode mr-1.5 text-emerald-400"></i>SBI UPI QR व फ्रॉड शील्ड</button>
+                <button onclick="switchSubTab('payments', 'sub-receipt', this)" class="sub-btn-payments px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-receipt mr-1.5 text-amber-500"></i>बैंक / AEPS इमेज रसीद</button>
+            </div>
+            <div id="sub-upi" class="sub-panel-payments grid grid-cols-1 lg:grid-cols-12 gap-6 no-print">
             <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
                 <div class="flex items-center justify-between border-b pb-3">
                     <div>
@@ -176,7 +205,6 @@
                 </div>
             </div>
 
-            <!-- Right: UTR & 3rd Party Fraud Shield Log -->
             <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
                 <h2 class="font-extrabold text-slate-900 text-base border-b pb-3"><i class="fa-solid fa-shield-halved text-rose-600 mr-1.5"></i>UPI UTR रजिस्टर व 3rd-Party फ्रॉड शील्ड</h2>
                 <form onsubmit="saveUpiLog(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -207,10 +235,8 @@
                     </table>
                 </div>
             </div>
-        </section>
-
-        <!-- ==================== TAB 3: BANK & AEPS RECEIPT ==================== -->
-        <section id="tab-receipt" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+            </div>
+            <div id="sub-receipt" class="sub-panel-payments hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div class="lg:col-span-6 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4 no-print">
                 <h2 class="font-extrabold text-slate-900 text-base border-b pb-3"><i class="fa-solid fa-receipt text-amber-600 mr-1.5"></i>बैंक / AEPS / CSC पक्की रसीद बनाएं</h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -230,13 +256,15 @@
                     <button onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold flex items-center justify-center gap-2">
                         <i class="fa-solid fa-print"></i><span>प्रिंट करें</span>
                     </button>
+                    <button onclick="openBankReceiptImageModal()" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-image"></i><span>🖼️ इमेज रसीद (WhatsApp)</span>
+                    </button>
                     <button onclick="sendReceiptOnWhatsApp()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold flex items-center justify-center gap-2">
-                        <i class="fa-brands fa-whatsapp"></i><span>WhatsApp पर भेजें</span>
+                        <i class="fa-brands fa-whatsapp"></i><span>टेक्स्ट भेजें</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Live Printable Receipt Preview -->
             <div class="lg:col-span-6 bg-white rounded-2xl p-6 shadow-md border-2 border-dashed border-slate-300 print-only">
                 <div class="text-center border-b-2 border-slate-900 pb-3 mb-4">
                     <h3 class="text-xl font-extrabold text-slate-900">अव्यान टेक्नोलॉजी — सही काम</h3>
@@ -257,10 +285,195 @@
                 </div>
                 <p class="text-center text-[11px] text-slate-500 mt-6 pt-3 border-t">यह कंप्यूटर द्वारा बनाई गई पक्की रसीद है। धन्यवाद! 🙏</p>
             </div>
+            </div>
         </section>
 
-        <!-- ==================== TAB 4: DAILY CLOSING CALCULATOR ==================== -->
-        <section id="tab-closing" class="tab-panel hidden max-w-2xl mx-auto bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4 no-print">
+        <!-- ==================== TAB 3: CSC DESK (TOOLS, RATES & DOCS ORGANIZED) ==================== -->
+        <section id="tab-cscdesk" class="tab-panel hidden space-y-5 no-print">
+            <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
+                <button onclick="switchSubTab('cscdesk', 'sub-tools', this)" class="sub-btn-cscdesk px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white"><i class="fa-solid fa-screwdriver-wrench mr-1.5 text-pink-400"></i>फोटो शीट, KB रिसाइज़र व पोर्टल</button>
+                <button onclick="switchSubTab('cscdesk', 'sub-rates', this)" class="sub-btn-cscdesk px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-indian-rupee-sign mr-1.5 text-rose-400"></i>सेवा फीस / रेट कार्ड</button>
+                <button onclick="switchSubTab('cscdesk', 'sub-docs', this)" class="sub-btn-cscdesk px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-file-lines mr-1.5 text-purple-400"></i>योजना व दस्तावेज़ गाइड</button>
+            </div>
+        <!-- ==================== TAB 7: CSC TOOLS, PHOTO SHEET, KB RESIZER & PORTALS ==================== -->
+            <div id="sub-tools" class="sub-panel-cscdesk space-y-6">
+            <!-- Pro CSC Tools Suite (All-in-One) -->
+            <div class="premium-card rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                    <div>
+                        <h2 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center text-sm"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+                            <span>Pro CSC टूल्स सूट (25+ मुफ्त टूल्स — 100% ब्राउज़र में)</span>
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">फोटो, PDF, ID कार्ड, रिज्यूमे, बायोडाटा, स्टैम्प और सभी सरकारी कैलकुलेटर एक क्लिक में।</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" id="toolSearchInput" oninput="renderProToolsGrid()" placeholder="टूल खोजें (जैसे PDF, PAN, Age)..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs w-52 focus:ring-2 focus:ring-blue-500 outline-none">
+                        <select id="toolCatFilter" onchange="renderProToolsGrid()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-white font-bold">
+                            <option value="All">सभी श्रेणियां</option>
+                            <option value="Photo">फोटो व ID कार्ड</option>
+                            <option value="PDF">PDF टूल्स</option>
+                            <option value="Document">डॉक्यूमेंट मेकर</option>
+                            <option value="Calculator">कैलकुलेटर व यूटिलिटी</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="proToolsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+            </div>
+
+            <!-- Quick Govt Portals -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+                <h2 class="font-extrabold text-slate-900 text-base border-b pb-2.5"><i class="fa-solid fa-globe text-blue-600 mr-1.5"></i>जरूरी सरकारी व CSC पोर्टल (1-क्लिक लॉन्च)</h2>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 text-xs font-bold">
+                    <a href="https://digitalseva.csc.gov.in/" target="_blank" class="p-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 flex items-center gap-2"><i class="fa-solid fa-laptop-file text-blue-600"></i><span>Digital Seva (CSC)</span></a>
+                    <a href="https://edistrict.up.gov.in/" target="_blank" class="p-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 flex items-center gap-2"><i class="fa-solid fa-building-columns text-indigo-600"></i><span>UP e-District</span></a>
+                    <a href="https://pmkisan.gov.in/" target="_blank" class="p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 flex items-center gap-2"><i class="fa-solid fa-seedling text-emerald-600"></i><span>PM-KISAN</span></a>
+                    <a href="https://beneficiary.nha.gov.in/" target="_blank" class="p-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 flex items-center gap-2"><i class="fa-solid fa-heart-pulse text-amber-600"></i><span>Ayushman Card</span></a>
+                    <a href="https://www.onlineservices.nsdl.com/paam/endUserRegisterContact.html" target="_blank" class="p-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 flex items-center gap-2"><i class="fa-solid fa-id-card text-rose-600"></i><span>NSDL PAN</span></a>
+                    <a href="https://myaadhaar.uidai.gov.in/" target="_blank" class="p-3 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-900 border border-orange-200 flex items-center gap-2"><i class="fa-solid fa-fingerprint text-orange-600"></i><span>myAadhaar UIDAI</span></a>
+                    <a href="https://parivahan.gov.in/" target="_blank" class="p-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 flex items-center gap-2"><i class="fa-solid fa-car text-sky-600"></i><span>Parivahan (DL/RC)</span></a>
+                    <a href="https://upbhulekh.gov.in/" target="_blank" class="p-3 rounded-xl bg-lime-50 hover:bg-lime-100 text-lime-900 border border-lime-200 flex items-center gap-2"><i class="fa-solid fa-map-location-dot text-lime-700"></i><span>UP Bhulekh (खतौनी)</span></a>
+                    <a href="https://scholarship.up.gov.in/" target="_blank" class="p-3 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 flex items-center gap-2"><i class="fa-solid fa-graduation-cap text-purple-600"></i><span>UP Scholarship</span></a>
+                    <a href="https://fcs.up.gov.in/" target="_blank" class="p-3 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 flex items-center gap-2"><i class="fa-solid fa-wheat-awn text-teal-600"></i><span>UP राशन कार्ड (FCS)</span></a>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Passport Photo Sheet Maker -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                    <h2 class="font-extrabold text-slate-900 text-base border-b pb-2.5"><i class="fa-solid fa-images text-pink-600 mr-1.5"></i>1-क्लिक पासपोर्ट फोटो शीट मेकर (A4 प्रिंट)</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input type="file" id="passPhotoInput" accept="image/*" onchange="generatePassportSheet()" class="text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-pink-50 file:text-pink-700 file:font-bold">
+                        <select id="passPhotoCount" onchange="generatePassportSheet()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-bold">
+                            <option value="6">6 फोटो (1 लाइन)</option>
+                            <option value="12" selected>12 फोटो (2 लाइन)</option>
+                            <option value="24">24 फोटो (4 लाइन)</option>
+                            <option value="30">30 फोटो (5 लाइन)</option>
+                        </select>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex justify-center overflow-auto max-h-72">
+                        <canvas id="passPhotoCanvas" class="max-w-full border bg-white shadow-sm"></canvas>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="downloadPassportSheet()" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold"><i class="fa-solid fa-download mr-1.5"></i>शीट डाउनलोड करें (PNG)</button>
+                        <button onclick="printPassportSheet()" class="flex-1 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold"><i class="fa-solid fa-print mr-1.5"></i>प्रिंट करें</button>
+                    </div>
+                </div>
+
+                <!-- Govt Form KB Resizer -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                    <h2 class="font-extrabold text-slate-900 text-base border-b pb-2.5"><i class="fa-solid fa-compress text-indigo-600 mr-1.5"></i>सरकारी फॉर्म फोटो / साइन KB रिसाइज़र</h2>
+                    <p class="text-xs text-slate-500">PAN, SSC, Scholarship या सरकारी पोर्टल के लिए फोटो को तुरंत तय KB में छोटा करें।</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input type="file" id="kbResizeInput" accept="image/*" class="text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-indigo-50 file:text-indigo-700 file:font-bold">
+                        <select id="kbTargetSelect" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-bold">
+                            <option value="20">20 KB (सिग्नेचर)</option>
+                            <option value="30">30 KB (PAN / फोटो)</option>
+                            <option value="50" selected>50 KB (SSC / यूपी पोर्टल)</option>
+                            <option value="100">100 KB (दस्तावेज़ JPG)</option>
+                        </select>
+                    </div>
+                    <button onclick="compressImageToTargetKb()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold"><i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>साइज छोटा करें और डाउनलोड करें</button>
+                    <div id="kbResultInfo" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold"></div>
+                </div>
+            </div>
+            </div>
+
+
+        <!-- ==================== TAB 6: SERVICE RATE CARD ==================== -->
+            <div id="sub-rates" class="sub-panel-cscdesk hidden space-y-5">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+                    <div>
+                        <h2 class="font-extrabold text-slate-900 text-base"><i class="fa-solid fa-indian-rupee-sign text-rose-600 mr-1.5"></i>CSC सेवा फीस व रेट कार्ड (1-क्लिक WhatsApp शेयर)</h2>
+                        <p class="text-xs text-slate-500">दुकान की सभी सेवाओं का मानक शुल्क—ग्राहक को सीधे WhatsApp पर रेट भेजें।</p>
+                    </div>
+                    <input type="tel" id="rateSharePhone" maxlength="10" placeholder="ग्राहक का 10-अंक नंबर (वैकल्पिक)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm w-full sm:w-64">
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 text-xs uppercase border-b">
+                                <th class="py-2.5 px-4">सेवा का नाम</th>
+                                <th class="py-2.5 px-4">समय</th>
+                                <th class="py-2.5 px-4">मानक शुल्क (₹)</th>
+                                <th class="py-2.5 px-4 text-right">WhatsApp</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rateCardTableBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+            </div>
+
+
+            <div id="sub-docs" class="sub-panel-cscdesk hidden space-y-5">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+                    <div>
+                        <h2 class="font-extrabold text-slate-900 text-base"><i class="fa-solid fa-file-lines text-purple-600 mr-1.5"></i>योजना व सेवा दस्तावेज़ गाइड (1-क्लिक WhatsApp शेयर)</h2>
+                        <p class="text-xs text-slate-500">ग्राहक का नंबर डालें और किसी भी सेवा के आवश्यक दस्तावेज़ सीधे WhatsApp पर भेजें।</p>
+                    </div>
+                    <input type="tel" id="docSharePhone" maxlength="10" placeholder="ग्राहक का 10-अंक नंबर (वैकल्पिक)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm w-full sm:w-64">
+                </div>
+                <div id="docsChecklistGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: WHATSAPP BOT CONTROL ==================== -->
+        <section id="tab-bot" class="tab-panel hidden space-y-5 no-print">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                    <h2 class="font-extrabold text-slate-900 text-base border-b pb-3"><i class="fa-solid fa-robot text-teal-600 mr-1.5"></i>24×7 ऑटोमेशन कंट्रोल पैनल</h2>
+                    <p class="text-xs text-slate-600">आपका ऑटो-बॉट <b>+91 82728 80987</b> पर लाइव है। नीचे दिए बटनों से आप तुरंत अपडेट चला सकते हैं:</p>
+                    <div class="space-y-2.5">
+                        <button onclick="triggerBotEndpoint('/run-daily-bot', 'सरकारी योजना अपडेट WhatsApp (9557777987) पर भेजा जा रहा है...')" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold flex items-center justify-between">
+                            <span><i class="fa-solid fa-bullhorn mr-2"></i>आज का सरकारी योजना अपडेट भेजें</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                        <button onclick="triggerBotEndpoint('/run-festival-bot', 'आज का त्योहार चेक किया जा रहा है...')" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-sm font-bold flex items-center justify-between">
+                            <span><i class="fa-solid fa-gift mr-2"></i>आज का त्योहार ग्रीटिंग चेक करें</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                    <div id="botActionResult" class="hidden p-3 rounded-xl bg-slate-900 text-emerald-400 text-xs font-mono break-all"></div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+                    <h2 class="font-extrabold text-slate-900 text-base border-b pb-3"><i class="fa-solid fa-link text-indigo-600 mr-1.5"></i>त्वरित महत्वपूर्ण लिंक्स</h2>
+                    <a href="https://docs.google.com/spreadsheets/d/1N7jgoebeCk68d6Eg-YklPShwZ5bWPwlJkK69hW1oF5E/edit" target="_blank" class="block p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-sm font-bold">
+                        <i class="fa-solid fa-table mr-2"></i>Avyaan_Customer_Hub (Google Sheet खोलें)
+                    </a>
+                    <a href="https://wa.me/918272880987" target="_blank" class="block p-3 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 text-sm font-bold">
+                        <i class="fa-brands fa-whatsapp mr-2"></i>ऑटो-बॉट नंबर (+91 82728 80987) टेस्ट करें
+                    </a>
+                    <a href="https://chat.whatsapp.com/HV4WAXTICsIJ9dBOuUFwzn" target="_blank" class="block p-3 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-900 text-sm font-bold">
+                        <i class="fa-solid fa-users mr-2"></i>Avyaan Technology WhatsApp ग्रुप खोलें
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 6: DAILY CLOSING CALCULATOR ==================== -->
+        <section id="tab-closing" class="tab-panel hidden max-w-4xl mx-auto space-y-6 no-print">
+            <!-- Quick Walk-in Counter -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
+                    <h2 class="font-extrabold text-slate-900 text-base"><i class="fa-solid fa-bolt text-amber-500 mr-1.5"></i>क्विक वॉक-इन काउंटर (₹10–₹50 छोटे काम सीधे जोड़ें)</h2>
+                    <span id="walkInTodayBadge" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">आज के छोटे काम: ₹0</span>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="addWalkInSale('फोटोकॉपी', 10, 'cash')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">फोटोकॉपी +₹10</button>
+                    <button onclick="addWalkInSale('प्रिंटआउट', 20, 'cash')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">प्रिंटआउट +₹20</button>
+                    <button onclick="addWalkInSale('लैमिनेशन', 30, 'cash')" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold">लैमिनेशन +₹30</button>
+                    <button onclick="addWalkInSale('पासपोर्ट फोटो', 50, 'cash')" class="px-3 py-2 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-900 border border-pink-200 text-xs font-bold">फोटो +₹50</button>
+                    <button onclick="addWalkInSale('आधार/ऑनलाइन प्रिंट', 50, 'upi')" class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 text-xs font-bold">UPI काम +₹50</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
             <h2 class="font-extrabold text-slate-900 text-base border-b pb-3"><i class="fa-solid fa-calculator text-sky-600 mr-1.5"></i>शाम का गल्ला व क्लोजिंग हिसाब</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -280,16 +493,189 @@
                     <input type="number" id="closeExp" oninput="calcClosing()" value="0" class="w-full px-3 py-2 rounded-xl border border-rose-300 text-sm font-bold">
                 </div>
             </div>
-            <div class="p-4 rounded-2xl bg-slate-900 text-white flex items-center justify-between">
+            <div class="p-4 rounded-2xl bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <p class="text-xs text-slate-400">आज की कुल शुद्ध क्लोजिंग (Net Total)</p>
                     <p id="closeTotal" class="text-2xl font-extrabold text-emerald-400 mt-0.5">₹0</p>
                 </div>
-                <button onclick="sendClosingReportWhatsApp()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold flex items-center gap-1.5">
-                    <i class="fa-brands fa-whatsapp"></i><span>रिपोर्ट भेजें</span>
-                </button>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="printDailyReportPdf()" class="px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-pdf"></i><span>PDF / प्रिंट</span>
+                    </button>
+                    <button onclick="sendClosingReportWhatsApp()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-brands fa-whatsapp"></i><span>रिपोर्ट भेजें</span>
+                    </button>
+                </div>
+            </div>
+                </div>
+                <!-- Cash Denomination Counter -->
+                <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+                    <h3 class="font-extrabold text-slate-900 text-sm border-b pb-2"><i class="fa-solid fa-money-bill-wave text-emerald-600 mr-1.5"></i>नोट गिनती कैलकुलेटर (गल्ला मिलान)</h3>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <label class="flex items-center justify-between bg-slate-50 p-2 rounded-lg font-bold"><span>₹500 ×</span><input type="number" min="0" value="0" oninput="calcNotesTotal()" id="note500" class="w-16 px-2 py-1 border rounded text-right"></label>
+                        <label class="flex items-center justify-between bg-slate-50 p-2 rounded-lg font-bold"><span>₹200 ×</span><input type="number" min="0" value="0" oninput="calcNotesTotal()" id="note200" class="w-16 px-2 py-1 border rounded text-right"></label>
+                        <label class="flex items-center justify-between bg-slate-50 p-2 rounded-lg font-bold"><span>₹100 ×</span><input type="number" min="0" value="0" oninput="calcNotesTotal()" id="note100" class="w-16 px-2 py-1 border rounded text-right"></label>
+                        <label class="flex items-center justify-between bg-slate-50 p-2 rounded-lg font-bold"><span>₹50 ×</span><input type="number" min="0" value="0" oninput="calcNotesTotal()" id="note50" class="w-16 px-2 py-1 border rounded text-right"></label>
+                        <label class="flex items-center justify-between bg-slate-50 p-2 rounded-lg font-bold"><span>₹20 ×</span><input type="number" min="0" value="0" oninput="calcNotesTotal()" id="note20" class="w-16 px-2 py-1 border rounded text-right"></label>
+                        <label class="flex items-center justify-between bg-slate-50 p-2 rounded-lg font-bold"><span>₹10 ×</span><input type="number" min="0" value="0" oninput="calcNotesTotal()" id="note10" class="w-16 px-2 py-1 border rounded text-right"></label>
+                    </div>
+                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+                        <span class="text-xs font-bold text-emerald-900">कुल गिना गया नकद:</span>
+                        <span id="notesGrandTotal" class="text-lg font-extrabold text-emerald-700">₹0</span>
+                    </div>
+                </div>
             </div>
         </section>
+
+
+        <!-- ==================== TAB 6: TOKEN SYSTEM ==================== -->
+        <section id="tab-tokens" class="tab-panel hidden space-y-6">
+            <!-- Top KPI Row -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-gradient-to-br from-indigo-600 to-slate-900 text-white rounded-2xl p-5 shadow-lg border border-indigo-400/30 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs uppercase tracking-wider text-indigo-200 font-bold">अभी चल रहा टोकन (Now Serving)</p>
+                        <h3 id="tokNowServing" class="text-3xl sm:text-4xl font-black mt-1 tracking-tight text-amber-300">---</h3>
+                        <p id="tokNowName" class="text-xs text-indigo-100 mt-1">कोई टोकन सक्रिय नहीं</p>
+                    </div>
+                    <button onclick="announceCurrentToken()" class="px-4 py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black rounded-xl text-xs shadow flex items-center gap-2 transition">
+                        <i class="fa-solid fa-volume-high"></i><span>बोलकर बुलाएँ</span>
+                    </button>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-slate-500">प्रतीक्षा में (Waiting)</p>
+                        <h3 id="tokWaitingCount" class="text-3xl font-black text-amber-600 mt-1">0</h3>
+                        <p id="tokNextUp" class="text-xs text-slate-500 mt-1">अगला टोकन: ---</p>
+                    </div>
+                    <button onclick="callNextToken()" class="px-4 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-xl text-xs shadow flex items-center gap-2 transition">
+                        <i class="fa-solid fa-forward-step"></i><span>अगला बुलाएँ (Next)</span>
+                    </button>
+                </div>
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-slate-500">आज के कुल टोकन (<span id="tokTodayDate"></span>)</p>
+                        <h3 id="tokTotalCount" class="text-3xl font-black text-slate-800 mt-1">0</h3>
+                        <p id="tokDoneCount" class="text-xs text-emerald-600 font-bold mt-1">पूर्ण: 0</p>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <button onclick="openTokenTvMode()" class="px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center gap-1.5">
+                            <i class="fa-solid fa-tv text-sky-400"></i><span>TV स्क्रीन</span>
+                        </button>
+                        <button onclick="resetDailyTokens()" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold rounded-xl text-[11px] border border-rose-200">
+                            <i class="fa-solid fa-rotate-left"></i> रीसेट
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left: Issue New Token -->
+                <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-ticket text-amber-500"></i> नया टोकन काटें
+                        </h3>
+                        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Auto Reset Daily</span>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">ग्राहक का नाम (वैकल्पिक)</label>
+                            <div class="flex gap-2">
+                                <input id="tokCustName" type="text" placeholder="जैसे: राहुल कुमार" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                                <button type="button" onclick="voiceFillTokenName()" title="बोलकर नाम भरें" class="px-3.5 py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl border border-indigo-200">
+                                    <i class="fa-solid fa-microphone"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">मोबाइल नंबर (WhatsApp टोकन भेजने के लिए)</label>
+                            <input id="tokCustPhone" type="tel" maxlength="12" placeholder="10 अंकों का नंबर (वैकल्पिक)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">सेवा चुनें</label>
+                            <select id="tokService" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                                <option value="आधार / E-KYC सेवा">आधार / E-KYC सेवा</option>
+                                <option value="पैन कार्ड सेवा">पैन कार्ड सेवा</option>
+                                <option value="आय / जाति / निवास प्रमाण पत्र">आय / जाति / निवास प्रमाण पत्र</option>
+                                <option value="बैंकिंग / AEPS निकासी">बैंकिंग / AEPS निकासी</option>
+                                <option value="रेल / बस / फ्लाइट टिकट">रेल / बस / फ्लाइट टिकट</option>
+                                <option value="ऑनलाइन फॉर्म / छात्रवृत्ति">ऑनलाइन फॉर्म / छात्रवृत्ति</option>
+                                <option value="फोटो / प्रिंट / लैमिनेशन">फोटो / प्रिंट / लैमिनेशन</option>
+                                <option value="अन्य CSC सेवा">अन्य CSC सेवा</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 pt-2">
+                            <button onclick="issueNewToken(false)" class="py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold rounded-xl text-sm shadow flex items-center justify-center gap-2 transition">
+                                <i class="fa-solid fa-plus-circle"></i><span>टोकन काटें</span>
+                            </button>
+                            <button onclick="issueNewToken(true)" class="py-3 bg-slate-900 hover:bg-slate-800 text-white font-extrabold rounded-xl text-sm shadow flex items-center justify-center gap-2 transition">
+                                <i class="fa-solid fa-print"></i><span>काटें व प्रिंट करें</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-sky-50 border border-sky-200 rounded-xl text-xs text-sky-900 leading-relaxed">
+                        <strong>💡 WhatsApp ऑटो टोकन:</strong> ग्राहक आपके बॉट नंबर पर <code>टोकन</code> या <code>token</code> लिखकर भेजेगा, तो बॉट भी अपने आप उसका टोकन नंबर काटकर यहाँ कतार में जोड़ देगा।
+                    </div>
+                </div>
+
+                <!-- Right: Live Token Queue -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                        <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-list-ol text-indigo-600"></i> आज की टोकन कतार (Live Queue)
+                        </h3>
+                        <div class="flex items-center gap-2">
+                            <select id="tokFilter" onchange="renderTokenBoard()" class="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">
+                                <option value="active">सक्रिय (Waiting + Serving)</option>
+                                <option value="all">सभी टोकन</option>
+                                <option value="done">पूर्ण (Done)</option>
+                            </select>
+                            <button onclick="syncTokensFromServer(true)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold">
+                                <i class="fa-solid fa-rotate"></i> सिंक
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="tokenQueueList" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Fullscreen TV Display Modal -->
+        <div id="tokenTvModal" class="hidden fixed inset-0 z-50 bg-slate-950 text-white flex flex-col justify-between p-6 sm:p-10">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-black tracking-wide text-amber-400">AVYAAN TECHNOLOGY — CSC HUB</h2>
+                    <p class="text-sm text-slate-400">76 कुंवरपुर, बरेली • लाइव टोकन डिस्प्ले बोर्ड</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button onclick="callNextToken()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 rounded-xl font-extrabold text-sm">
+                        ⏭️ अगला टोकन बुलाएँ
+                    </button>
+                    <button onclick="closeTokenTvMode()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 rounded-xl font-bold text-sm">
+                        ✖ बंद करें
+                    </button>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 my-auto py-8">
+                <div class="bg-gradient-to-br from-indigo-700 to-slate-900 rounded-3xl p-8 border-2 border-amber-400/60 text-center flex flex-col justify-center">
+                    <p class="text-xl uppercase tracking-widest text-indigo-200 font-bold">अभी चल रहा टोकन (NOW SERVING)</p>
+                    <div id="tvNowServing" class="text-7xl sm:text-8xl font-black text-amber-300 my-4 tracking-tight">---</div>
+                    <p id="tvNowName" class="text-2xl font-bold text-white">कृपया प्रतीक्षा करें</p>
+                    <p id="tvNowService" class="text-base text-indigo-200 mt-1"></p>
+                </div>
+                <div class="bg-slate-900 rounded-3xl p-8 border border-slate-800 flex flex-col">
+                    <p class="text-xl font-extrabold text-sky-400 mb-4">अगले प्रतीक्षारत टोकन (NEXT IN LINE)</p>
+                    <div id="tvUpcomingList" class="space-y-3 text-xl font-bold flex-1"></div>
+                </div>
+            </div>
+            <div class="text-center text-sm text-slate-400 border-t border-slate-800 pt-3">
+                कृपया अपना टोकन नंबर आने पर काउंटर पर आएं • WhatsApp पर टोकन के लिए <span class="text-emerald-400 font-bold">+91 82728 80987</span> पर "टोकन" लिखकर भेजें
+            </div>
+        </div>
 
     </main>
 
@@ -297,13 +683,26 @@
     <div id="customerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 p-4 no-print">
         <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between border-b pb-3">
-                <h3 class="font-extrabold text-slate-900 text-base">नया ग्राहक जोड़ें (Google Sheet में ऑटो-सेव)</h3>
+                <h3 id="modalCustTitle" class="font-extrabold text-slate-900 text-base">नया ग्राहक जोड़ें (Google Sheet में ऑटो-सेव)</h3>
                 <button onclick="closeCustomerModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="flex items-center justify-between bg-blue-50 border border-blue-200 rounded-xl px-3 py-2">
+                <span class="text-xs font-bold text-blue-900">बोलकर नाम भरें (Hindi Voice)</span>
+                <button type="button" onclick="startHindiVoiceInput()" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-microphone"></i><span>बोलें</span>
+                </button>
             </div>
             <form onsubmit="saveCustomer(event)" class="space-y-3">
                 <input type="text" id="custName" required placeholder="ग्राहक का नाम *" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
                 <input type="tel" id="custPhone" required maxlength="10" placeholder="10-अंक मोबाइल नंबर *" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-                <input type="text" id="custCity" value="बरेली" placeholder="गांव / शहर" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="text" id="custCity" value="बरेली" placeholder="गांव / शहर" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <input type="text" id="custAck" placeholder="Ack / टोकन नं." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="number" id="custGovtFee" min="0" value="0" placeholder="सरकारी फीस (₹)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <input type="number" id="custSvcCharge" min="0" value="0" placeholder="सर्विस चार्ज (₹)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
                 <select id="custService" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
                     <option value="आधार/पैन">आधार/पैन</option>
                     <option value="आय/जाति/निवास">आय/जाति/निवास</option>
@@ -342,15 +741,111 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL: CUSTOMER WORK HISTORY ==================== -->
+    <div id="historyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b pb-3">
+                <div>
+                    <h3 id="historyModalTitle" class="font-extrabold text-slate-900 text-base">ग्राहक कार्य हिस्ट्री</h3>
+                    <p id="historyModalSub" class="text-xs text-slate-500"></p>
+                </div>
+                <button onclick="closeHistoryModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="historyModalBody" class="max-h-72 overflow-y-auto space-y-2 text-sm"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: RECEIPT IMAGE PREVIEW (WHATSAPP) ==================== -->
+    <div id="receiptImageModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between border-b pb-2.5">
+                <h3 class="font-extrabold text-slate-900 text-base"><i class="fa-solid fa-image text-blue-600 mr-1.5"></i>WhatsApp इमेज रसीद तैयार है</h3>
+                <button onclick="closeReceiptImageModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="bg-slate-100 rounded-xl p-2 flex justify-center max-h-[52vh] overflow-auto">
+                <canvas id="receiptImgCanvas" class="max-w-full rounded-lg shadow border bg-white"></canvas>
+            </div>
+            <p class="text-[11px] text-slate-500 text-center">नीचे हरा बटन दबाने पर रसीद इमेज <b>कॉपी</b> होगी और WhatsApp चैट खुल जाएगी — बस वहां <b>Ctrl + V</b> दबाकर भेज दें!</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button onclick="copyReceiptImageAndOpenWa()" class="sm:col-span-2 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2">
+                    <i class="fa-brands fa-whatsapp text-base"></i><span>इमेज कॉपी करें व WhatsApp खोलें</span>
+                </button>
+                <button onclick="downloadReceiptImage()" class="py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-download"></i><span>PNG डाउनलोड</span>
+                </button>
+                <button onclick="shareOrPrintReceiptImage()" class="py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-print"></i><span>प्रिंट / शेयर</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: INTERACTIVE PRO CSC TOOL ==================== -->
+    <div id="proToolModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b pb-3">
+                <div>
+                    <h3 id="proToolTitle" class="font-extrabold text-slate-900 text-base sm:text-lg">CSC टूल</h3>
+                    <p id="proToolDesc" class="text-xs text-slate-500"></p>
+                </div>
+                <button onclick="closeProToolModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="proToolBody" class="space-y-4 text-sm"></div>
+        </div>
+    </div>
+
+    <!-- ==================== PIN LOCK OVERLAY ==================== -->
+    <div id="pinLockModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/95 p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-6 text-center space-y-4 shadow-2xl">
+            <div class="w-12 h-12 mx-auto rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <div>
+                <h3 class="font-extrabold text-slate-900 text-base">अव्यान CRM लॉक है</h3>
+                <p class="text-xs text-slate-500 mt-1">खोलने के लिए 4-अंकों का PIN डालें (डिफ़ॉल्ट: 1234)</p>
+            </div>
+            <input type="password" id="pinUnlockInput" maxlength="4" placeholder="••••" class="w-full text-center tracking-[0.5em] font-extrabold text-xl px-3 py-2.5 rounded-xl border border-slate-300">
+            <button onclick="unlockCrmScreen()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold">अनलॉक करें</button>
+        </div>
+    </div>
+
+    <!-- ==================== PRINTABLE DAILY REPORT ==================== -->
+    <div id="dailyReportPrintArea" class="hidden print-only p-6 bg-white"></div>
+
     <!-- ==================== JAVASCRIPT LOGIC ==================== -->
     <script>
-        // आपका लाइव Google Sheet Web App लिंक (पहले से जुड़ा हुआ)
         const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbw5DWo_498J7XjW1YumCeeDFV14LG-ZlDIflq5_p2_9ahJyo3V-78v2WOm8wPJkFT0/exec";
         const OFFICIAL_UPI = { id: "avyaantechnology@sbi", name: "AVYAAN TECHNOLOGY" };
         const OWNER_PHONE = "9557777987";
 
+        const SERVICE_DOCS = [
+            { title: "आय / जाति / निवास प्रमाण पत्र", docs: ["आधार कार्ड", "स्वप्रमाणित घोषणा पत्र", "राशन कार्ड / बिजली बिल (वैकल्पिक)", "1 पासपोर्ट फोटो", "मोबाइल नंबर"] },
+            { title: "नया पैन कार्ड (PAN Card)", docs: ["आधार कार्ड (मोबाइल लिंक)", "2 पासपोर्ट साइज फोटो", "पिता का नाम व हस्ताक्षर", "मोबाइल नंबर व ईमेल"] },
+            { title: "पीएम किसान सम्मान निधि", docs: ["आधार कार्ड", "खतौनी (जमीन की नकल)", "बैंक पासबुक (NPCI लिंक)", "आधार से लिंक मोबाइल नंबर"] },
+            { title: "वृद्धावस्था / विधवा / दिव्यांग पेंशन", docs: ["आधार कार्ड", "आय प्रमाण पत्र (तहसील से)", "बैंक पासबुक", "1 फोटो", "मृत्यु / दिव्यांग प्रमाण पत्र (यदि लागू हो)"] },
+            { title: "नया राशन कार्ड / यूनिट जोड़ना", docs: ["मुखिया व सभी सदस्यों के आधार कार्ड", "बैंक पासबुक", "आय प्रमाण पत्र", "1 पासपोर्ट फोटो"] },
+            { title: "पासपोर्ट आवेदन (Passport)", docs: ["आधार कार्ड", "पैन कार्ड", "10वीं की मार्कशीट (यदि हो)", "मोबाइल नंबर व ईमेल"] }
+        ];
+
+        const SERVICE_RATES = [
+            { name: "आय / जाति / निवास प्रमाण पत्र", time: "5-7 कार्यदिवस", fee: 100 },
+            { name: "नया पैन कार्ड (PAN Card)", time: "3-5 दिन (ई-पैन)", fee: 200 },
+            { name: "पीएम किसान KYC / स्टेटस", time: "तुरंत", fee: 50 },
+            { name: "वृद्धावस्था / विधवा / दिव्यांग पेंशन", time: "ऑनलाइन आवेदन", fee: 100 },
+            { name: "राशन कार्ड (नया / यूनिट जोड़ना)", time: "तुरंत आवेदन", fee: 100 },
+            { name: "पासपोर्ट ऑनलाइन आवेदन", time: "अपॉइंटमेंट अनुसार", fee: 300 },
+            { name: "बिजली बिल / रिचार्ज / फास्टैग", time: "तुरंत", fee: 20 },
+            { name: "आधार प्रिंट / लेमिनेशन / फोटोकॉपी", time: "तुरंत", fee: 30 }
+        ];
+
         let customers = [];
         let upiLogs = [];
+        let customerHistory = {};
+        let customerMeta = {};
+        let walkInTodayTotal = 0;
+        let autoSyncEnabled = true;
+        let autoSyncTimer = null;
+        let isEditingCustomer = false;
 
         function showToast(msg, type = "info") {
             const container = document.getElementById("toastContainer");
@@ -383,13 +878,27 @@
                     b.classList.add("text-slate-300");
                 }
             });
-            if (tabId === "upi") updateTabSbiQr();
+            if (tabId === "payments") updateTabSbiQr();
+        }
+
+        function switchSubTab(group, subId, btn) {
+            document.querySelectorAll(".sub-panel-" + group).forEach(p => p.classList.add("hidden"));
+            document.getElementById(subId).classList.remove("hidden");
+            document.querySelectorAll(".sub-btn-" + group).forEach(b => {
+                b.classList.remove("bg-slate-900", "text-white");
+                b.classList.add("text-slate-600", "hover:bg-slate-100");
+            });
+            btn.classList.add("bg-slate-900", "text-white");
+            btn.classList.remove("text-slate-600", "hover:bg-slate-100");
+            if (subId === "sub-upi") updateTabSbiQr();
         }
 
         function saveLocalCache() {
             try {
                 localStorage.setItem("avyaan_hub_customers", JSON.stringify(customers));
                 localStorage.setItem("avyaan_hub_upilogs", JSON.stringify(upiLogs));
+                localStorage.setItem("avyaan_hub_history", JSON.stringify(customerHistory));
+                localStorage.setItem("avyaan_hub_meta", JSON.stringify(customerMeta));
             } catch (e) {}
         }
 
@@ -397,16 +906,39 @@
             try {
                 customers = JSON.parse(localStorage.getItem("avyaan_hub_customers") || "[]");
                 upiLogs = JSON.parse(localStorage.getItem("avyaan_hub_upilogs") || "[]");
+                customerHistory = JSON.parse(localStorage.getItem("avyaan_hub_history") || "{}");
+                customerMeta = JSON.parse(localStorage.getItem("avyaan_hub_meta") || "{}");
             } catch (e) {
                 customers = [];
                 upiLogs = [];
             }
         }
 
-        // ==================== GOOGLE SHEET LIVE SYNC ====================
-        async function syncFromGoogleCloudNow() {
+        function toggleAutoSync() {
+            autoSyncEnabled = !autoSyncEnabled;
+            document.getElementById("autoSyncLabel").textContent = autoSyncEnabled ? "Auto-Sync: ON" : "Auto-Sync: OFF";
+            if (autoSyncEnabled) {
+                startAutoSyncTimer();
+            renderTokenBoard();
+            syncTokensFromServer(false);
+            setInterval(() => syncTokensFromServer(false), 15000);
+                syncFromGoogleCloudNow(true);
+            } else if (autoSyncTimer) {
+                clearInterval(autoSyncTimer);
+                autoSyncTimer = null;
+            }
+        }
+
+        function startAutoSyncTimer() {
+            if (autoSyncTimer) clearInterval(autoSyncTimer);
+            autoSyncTimer = setInterval(() => {
+                if (autoSyncEnabled) syncFromGoogleCloudNow(false);
+            }, 60000);
+        }
+
+        async function syncFromGoogleCloudNow(showNotify = false) {
             const statusText = document.getElementById("cloudStatusText");
-            statusText.textContent = "Google Sheet से सिंक हो रहा है...";
+            if (showNotify) statusText.textContent = "Google Sheet से सिंक हो रहा है...";
             try {
                 const res = await fetch(GOOGLE_SHEET_URL);
                 const data = await res.json();
@@ -427,8 +959,9 @@
                         saveLocalCache();
                         renderAll();
                     }
-                    statusText.textContent = `Google Sheet लाइव कनेक्टेड (${customers.length} ग्राहक)`;
-                    showToast("Google Sheet से लाइव डेटा सिंक हो गया!", "success");
+                    const timeStr = new Date().toLocaleTimeString("hi-IN", { hour: "2-digit", minute: "2-digit" });
+                    statusText.textContent = `Google Sheet लाइव (${customers.length} ग्राहक • ${timeStr})`;
+                    if (showNotify) showToast("Google Sheet से लाइव डेटा सिंक हो गया!", "success");
                 }
             } catch (err) {
                 statusText.textContent = "Google Sheet कनेक्टेड (लोकल बैकअप सक्रिय)";
@@ -443,7 +976,6 @@
                     body: JSON.stringify(custObj)
                 });
             } catch (err) {
-                // Fallback no-cors POST for Google Apps Script redirect
                 try {
                     await fetch(GOOGLE_SHEET_URL, {
                         method: "POST",
@@ -454,8 +986,27 @@
             }
         }
 
-        // ==================== CUSTOMERS CRUD ====================
-        function openCustomerModal() {
+        function openCustomerModal(editPhone = "") {
+            const title = document.getElementById("modalCustTitle");
+            isEditingCustomer = Boolean(editPhone);
+            if (editPhone) {
+                const c = customers.find(x => x.phone === editPhone);
+                if (c) {
+                    title.textContent = "ग्राहक जानकारी अपडेट करें";
+                    document.getElementById("custName").value = c.name;
+                    document.getElementById("custPhone").value = c.phone;
+                    const m = customerMeta[editPhone] || {};
+                    document.getElementById("custCity").value = c.city || "बरेली";
+                    document.getElementById("custAck").value = m.ack || "";
+                    document.getElementById("custGovtFee").value = m.govtFee || 0;
+                    document.getElementById("custSvcCharge").value = m.svcCharge || 0;
+                    document.getElementById("custService").value = c.service;
+                    document.getElementById("custDue").value = c.due || 0;
+                    document.getElementById("custStatus").value = c.status;
+                }
+            } else {
+                title.textContent = "नया ग्राहक जोड़ें (Google Sheet में ऑटो-सेव)";
+            }
             const m = document.getElementById("customerModal");
             m.classList.remove("hidden");
             m.classList.add("flex");
@@ -491,20 +1042,25 @@
                 customers[existingIdx].name = newCust.name;
                 customers[existingIdx].city = newCust.city;
                 customers[existingIdx].service = newCust.service;
-                customers[existingIdx].due = Number(customers[existingIdx].due || 0) + newCust.due;
+                customers[existingIdx].due = isEditingCustomer ? newCust.due : (Number(customers[existingIdx].due || 0) + newCust.due);
                 customers[existingIdx].status = newCust.status;
-                showToast("पुराना ग्राहक अपडेट होकर Google Sheet में सेव हो गया!", "success");
+                showToast("ग्राहक अपडेट होकर Google Sheet में सेव हो गया!", "success");
             } else {
                 customers.unshift(newCust);
                 showToast("नया ग्राहक सीधे Google Sheet में सेव हो गया!", "success");
             }
 
+            customerMeta[phone] = {
+                ack: document.getElementById("custAck").value.trim(),
+                govtFee: Number(document.getElementById("custGovtFee").value || 0),
+                svcCharge: Number(document.getElementById("custSvcCharge").value || 0)
+            };
+            logCustomerHistory(phone, newCust.service, newCust.status, newCust.due);
             saveLocalCache();
             renderAll();
             closeCustomerModal();
             e.target.reset();
             document.getElementById("custCity").value = "बरेली";
-
             await pushCustomerToGoogleSheet(newCust);
         }
 
@@ -513,6 +1069,7 @@
             if (!c) return;
             c.status = "Done";
             c.due = 0;
+            logCustomerHistory(phone, c.service, "Done", 0);
             saveLocalCache();
             renderAll();
             showToast(`${c.name} का काम Done कर दिया गया!`, "success");
@@ -556,7 +1113,7 @@
             const q = (document.getElementById("searchInput").value || "").toLowerCase();
             const statusFilter = document.getElementById("filterStatus").value;
             const filtered = customers.filter(c => {
-                const matchText = c.name.toLowerCase().includes(q) || c.phone.includes(q);
+                const matchText = c.name.toLowerCase().includes(q) || c.phone.includes(q) || (c.service || "").toLowerCase().includes(q);
                 const matchStatus = statusFilter === "All" || c.status === statusFilter;
                 return matchText && matchStatus;
             });
@@ -573,33 +1130,84 @@
                 return;
             }
 
-            tbody.innerHTML = filtered.map(c => {
-                const waText = encodeURIComponent(`नमस्ते ${c.name} जी, अव्यान टेक्नोलॉजी (सही काम) बरेली में आपका काम (${c.service}) ${c.status === "Done" ? "पूरा हो गया है।" : "प्रक्रिया में है।"}${c.due > 0 ? " बकाया राशि: ₹" + c.due + " (SBI UPI: avyaantechnology@sbi)" : ""}`);
+            tbody.innerHTML = filtered.map((c, idx) => {
+                const meta = customerMeta[c.phone] || {};
+                const token = meta.ack || ("AVY-" + (101 + idx));
+                const feeNote = (meta.govtFee || meta.svcCharge) ? ` • फीस: ₹${meta.govtFee || 0}+₹${meta.svcCharge || 0}` : "";
+                const waText = encodeURIComponent(`नमस्ते ${c.name} जी, अव्यान टेक्नोलॉजी (सही काम) बरेली में आपका काम (${c.service}, टोकन: ${token}) ${c.status === "Done" ? "पूरा हो गया है।" : "प्रक्रिया में है।"}${c.due > 0 ? " बकाया राशि: ₹" + c.due + " (SBI UPI: avyaantechnology@sbi)" : ""}`);
+                const dueReminderText = encodeURIComponent(`🔔 *पेमेंट रिमाइंडर — अव्यान टेक्नोलॉजी (बरेली)*\nनमस्ते ${c.name} जी, आपके काम (${c.service}) का *₹${c.due}* बकाया है। कृपया SBI UPI (*avyaantechnology@sbi*) पर जमा करें। संपर्क: 9557777987`);
                 return `
                     <tr class="hover:bg-slate-50">
                         <td class="py-3 px-4">
-                            <p class="font-bold text-slate-900">${c.name}</p>
+                            <p class="font-bold text-slate-900">${c.name} <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-mono">${token}</span></p>
                             <p class="text-xs text-slate-500 font-mono">${c.phone}</p>
                         </td>
                         <td class="py-3 px-4">
                             <p class="font-semibold text-slate-800">${c.service}</p>
-                            <p class="text-xs text-slate-400">${c.city}</p>
+                            <p class="text-xs text-slate-400">${c.city}${feeNote}</p>
                         </td>
                         <td class="py-3 px-4 font-extrabold ${c.due > 0 ? "text-rose-600" : "text-emerald-600"}">₹${c.due}</td>
                         <td class="py-3 px-4">
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${c.status === "Done" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">${c.status}</span>
                         </td>
                         <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
-                            ${c.due > 0 ? `<button onclick="openSbiQrModal('${c.name}', ${c.due}, '${c.phone}')" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-bold">QR</button>` : ""}
-                            <a href="https://wa.me/91${c.phone}?text=${waText}" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-bold inline-block"><i class="fa-brands fa-whatsapp"></i></a>
-                            ${c.status !== "Done" ? `<button onclick="markCustomerDone('${c.phone}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white hover:bg-slate-700 text-xs font-bold">Done</button>` : ""}
+                            <button onclick="openCustomerReceiptImageModal('${c.phone}', '${token}')" class="px-2 py-1 rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 text-xs font-bold" title="इमेज रसीद (WhatsApp)"><i class="fa-solid fa-receipt"></i></button>
+                            <button onclick="openHistoryModal('${c.phone}')" class="px-2 py-1 rounded-lg bg-purple-50 text-purple-700 hover:bg-purple-100 text-xs font-bold" title="हिस्ट्री"><i class="fa-solid fa-clock-rotate-left"></i></button>
+                            <button onclick="openCustomerModal('${c.phone}')" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                            ${c.due > 0 ? `<button onclick="openSbiQrModal('${c.name}', ${c.due}, '${c.phone}')" class="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-bold">QR</button>` : ""}
+                            ${c.due > 0 ? `<a href="https://wa.me/91${c.phone}?text=${dueReminderText}" target="_blank" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-bold inline-block" title="उधार रिमाइंडर">🔔</a>` : ""}
+                            <a href="https://wa.me/91${c.phone}?text=${waText}" target="_blank" class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-bold inline-block"><i class="fa-brands fa-whatsapp"></i></a>
+                            ${c.status !== "Done" ? `<button onclick="markCustomerDone('${c.phone}')" class="px-2 py-1 rounded-lg bg-slate-900 text-white hover:bg-slate-700 text-xs font-bold">Done</button>` : ""}
                         </td>
                     </tr>
                 `;
             }).join("");
         }
 
-        // ==================== SBI UPI QR & FRAUD SHIELD ====================
+        function renderDocsChecklist() {
+            const grid = document.getElementById("docsChecklistGrid");
+            if (!grid) return;
+            grid.innerHTML = SERVICE_DOCS.map((item, idx) => `
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between space-y-3">
+                    <div>
+                        <h3 class="font-extrabold text-slate-900 text-sm mb-2">${item.title}</h3>
+                        <ul class="text-xs text-slate-600 space-y-1 list-disc list-inside">
+                            ${item.docs.map(d => `<li>${d}</li>`).join("")}
+                        </ul>
+                    </div>
+                    <button onclick="shareDocListWhatsApp(${idx})" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                        <i class="fa-brands fa-whatsapp"></i><span>दस्तावेज़ सूची भेजें</span>
+                    </button>
+                </div>
+            `).join("");
+        }
+
+        function shareDocListWhatsApp(idx) {
+            const item = SERVICE_DOCS[idx];
+            const phone = cleanPhone10(document.getElementById("docSharePhone").value);
+            const msg = `📄 *${item.title} — आवश्यक दस्तावेज़*\n*(अव्यान टेक्नोलॉजी, 76 कुंवरपुर, बरेली)*\n\n` +
+                item.docs.map((d, i) => `${i + 1}. ${d}`).join("\n") +
+                `\n\n📞 संपर्क: 9557777987`;
+            const url = phone.length === 10
+                ? `https://wa.me/91${phone}?text=${encodeURIComponent(msg)}`
+                : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            window.open(url, "_blank");
+        }
+
+        async function triggerBotEndpoint(path, loadingMsg) {
+            const box = document.getElementById("botActionResult");
+            box.classList.remove("hidden");
+            box.textContent = loadingMsg;
+            try {
+                const res = await fetch(path, { method: "POST" });
+                const data = await res.json();
+                box.textContent = JSON.stringify(data, null, 2);
+                showToast("बॉट कमांड सफलतापूर्वक चल गई!", "success");
+            } catch (err) {
+                box.textContent = "त्रुटि: यह बटन लाइव सर्वर (https://avyaan-whatsapp-bot.onrender.com/crm) पर काम करेगा।";
+            }
+        }
+
         function buildSbiUpiUri(amt) {
             const base = `upi://pay?pa=${OFFICIAL_UPI.id}&pn=${encodeURIComponent(OFFICIAL_UPI.name)}&cu=INR`;
             return amt > 0 ? `${base}&am=${amt}` : base;
@@ -703,7 +1311,6 @@
             }).join("");
         }
 
-        // ==================== BANK / AEPS RECEIPT ====================
         function updateReceiptPreview() {
             document.getElementById("prevDate").textContent = new Date().toLocaleString("hi-IN");
             document.getElementById("prevName").textContent = document.getElementById("recName").value || "-";
@@ -724,7 +1331,6 @@
             window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(msg)}`, "_blank");
         }
 
-        // ==================== DAILY CLOSING ====================
         function calcClosing() {
             const open = Number(document.getElementById("closeOpen").value || 0);
             const cash = Number(document.getElementById("closeCash").value || 0);
@@ -744,15 +1350,1048 @@
         function renderAll() {
             renderCustomersTable();
             renderUpiLogs();
+            renderDocsChecklist();
+            renderRateCard();
+            renderProToolsGrid();
             updateReceiptPreview();
             calcClosing();
         }
 
+        function logCustomerHistory(phone, service, status, due) {
+            if (!phone) return;
+            if (!customerHistory[phone]) customerHistory[phone] = [];
+            customerHistory[phone].unshift({
+                date: new Date().toLocaleString("hi-IN"),
+                service: service || "CSC सेवा",
+                status: status || "Pending",
+                due: Number(due || 0)
+            });
+        }
+
+        function openHistoryModal(phone) {
+            const c = customers.find(x => x.phone === phone);
+            document.getElementById("historyModalTitle").textContent = c ? `${c.name} — कार्य हिस्ट्री` : "कार्य हिस्ट्री";
+            document.getElementById("historyModalSub").textContent = `मोबाइल: ${phone}`;
+            const list = customerHistory[phone] || [];
+            const body = document.getElementById("historyModalBody");
+            if (list.length === 0) {
+                body.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 text-slate-500 text-center">वर्तमान सेवा: <b>${c ? c.service : "-"}</b> (${c ? c.status : "-"})<br><span class="text-xs">आगे के सभी अपडेट यहाँ अपने आप दर्ज होंगे।</span></div>`;
+            } else {
+                body.innerHTML = list.map(h => `
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                        <div>
+                            <p class="font-bold text-slate-900">${h.service}</p>
+                            <p class="text-[11px] text-slate-500">${h.date}</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${h.status === "Done" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">${h.status}</span>
+                            <p class="text-xs font-extrabold text-slate-700 mt-1">₹${h.due}</p>
+                        </div>
+                    </div>
+                `).join("");
+            }
+            const m = document.getElementById("historyModal");
+            m.classList.remove("hidden");
+            m.classList.add("flex");
+        }
+
+        function closeHistoryModal() {
+            const m = document.getElementById("historyModal");
+            m.classList.add("hidden");
+            m.classList.remove("flex");
+        }
+
+        function renderRateCard() {
+            const tbody = document.getElementById("rateCardTableBody");
+            if (!tbody) return;
+            tbody.innerHTML = SERVICE_RATES.map((r, idx) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-4 font-bold text-slate-900">${r.name}</td>
+                    <td class="py-2.5 px-4 text-xs text-slate-500">${r.time}</td>
+                    <td class="py-2.5 px-4 font-extrabold text-emerald-700">₹${r.fee}</td>
+                    <td class="py-2.5 px-4 text-right">
+                        <button onclick="shareRateWhatsApp(${idx})" class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-bold">
+                            <i class="fa-brands fa-whatsapp mr-1"></i>भेजें
+                        </button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function shareRateWhatsApp(idx) {
+            const r = SERVICE_RATES[idx];
+            const phone = cleanPhone10(document.getElementById("rateSharePhone").value);
+            const msg = `💰 *सेवा शुल्क विवरण — अव्यान टेक्नोलॉजी (बरेली)*
+
+📋 सेवा: ${r.name}
+⏱ समय: ${r.time}
+💵 शुल्क: ₹${r.fee}
+💳 SBI UPI: avyaantechnology@sbi
+📞 संपर्क: 9557777987`;
+            const url = phone.length === 10
+                ? `https://wa.me/91${phone}?text=${encodeURIComponent(msg)}`
+                : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            window.open(url, "_blank");
+        }
+
+        function printDailyReportPdf() {
+            const c = calcClosing();
+            const totalDue = customers.reduce((s, x) => s + Number(x.due || 0), 0);
+            const area = document.getElementById("dailyReportPrintArea");
+            area.innerHTML = `
+                <div class="max-w-xl mx-auto border-2 border-slate-900 p-6 rounded-xl space-y-4">
+                    <div class="text-center border-b-2 border-slate-900 pb-3">
+                        <h2 class="text-xl font-extrabold">अव्यान टेक्नोलॉजी — दैनिक रिपोर्ट</h2>
+                        <p class="text-xs text-slate-600">76 कुंवरपुर, बरेली | दिनांक: ${new Date().toLocaleDateString("hi-IN")}</p>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between"><span>ओपनिंग कैश:</span><b>₹${c.open}</b></div>
+                        <div class="flex justify-between"><span>नकद कमाई (Cash):</span><b>₹${c.cash}</b></div>
+                        <div class="flex justify-between"><span>SBI UPI / ऑनलाइन:</span><b>₹${c.upi}</b></div>
+                        <div class="flex justify-between"><span>दुकान खर्च (Expenses):</span><b>₹${c.exp}</b></div>
+                        <div class="flex justify-between border-t pt-2 text-base"><span>कुल शुद्ध क्लोजिंग:</span><b>₹${c.net}</b></div>
+                    </div>
+                    <div class="border-t pt-3 text-xs space-y-1">
+                        <p>कुल ग्राहक: <b>${customers.length}</b> | पेंडिंग काम: <b>${customers.filter(x => x.status !== "Done").length}</b> | कुल मार्केट बकाया: <b>₹${totalDue}</b></p>
+                    </div>
+                </div>
+            `;
+            area.classList.remove("hidden");
+            window.print();
+            setTimeout(() => area.classList.add("hidden"), 500);
+        }
+
+        function initAppIconAndManifest() {
+            const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#4338ca"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><circle cx="398" cy="114" r="54" fill="#fbbf24"/><path d="M374 114l16 16 32-34" stroke="#0f172a" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="256" y="345" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="270" fill="#ffffff">A</text></svg>`;
+            const img = new Image();
+            const svgBlob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
+            const url = URL.createObjectURL(svgBlob);
+            img.onload = function () {
+                const canvas = document.createElement("canvas");
+                canvas.width = 512;
+                canvas.height = 512;
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(img, 0, 0, 512, 512);
+                URL.revokeObjectURL(url);
+                const pngUrl = canvas.toDataURL("image/png");
+                document.getElementById("appTouchIcon").href = pngUrl;
+                const manifest = {
+                    name: "AVYAAN TECHNOLOGY — CSC Hub",
+                    short_name: "AVYAAN TECH",
+                    start_url: "/crm",
+                    display: "standalone",
+                    background_color: "#0f172a",
+                    theme_color: "#0f172a",
+                    icons: [{ src: pngUrl, sizes: "512x512", type: "image/png" }]
+                };
+                const mBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+                document.getElementById("appManifest").href = URL.createObjectURL(mBlob);
+            };
+            img.src = url;
+        }
+
+        function startHindiVoiceInput() {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) {
+                showToast("इस ब्राउज़र में वॉइस टाइपिंग सपोर्ट नहीं है (Chrome/Edge उपयोग करें)।", "warning");
+                return;
+            }
+            const rec = new SR();
+            rec.lang = "hi-IN";
+            showToast("अब ग्राहक का नाम बोलें...", "info");
+            rec.onresult = (e) => {
+                const text = e.results[0][0].transcript;
+                document.getElementById("custName").value = text;
+                showToast("आवाज़ से नाम भर दिया गया: " + text, "success");
+            };
+            rec.onerror = () => showToast("आवाज़ साफ नहीं सुनाई दी, कृपया फिर बोलें।", "warning");
+            rec.start();
+        }
+
+        function lockCrmScreen() {
+            document.getElementById("pinUnlockInput").value = "";
+            const m = document.getElementById("pinLockModal");
+            m.classList.remove("hidden");
+            m.classList.add("flex");
+        }
+
+        function unlockCrmScreen() {
+            const savedPin = localStorage.getItem("avyaan_crm_pin") || "1234";
+            const entered = document.getElementById("pinUnlockInput").value.trim();
+            if (entered === savedPin) {
+                const m = document.getElementById("pinLockModal");
+                m.classList.add("hidden");
+                m.classList.remove("flex");
+                showToast("CRM अनलॉक हो गया!", "success");
+            } else {
+                showToast("गलत PIN! कृपया सही 4-अंक डालें।", "warning");
+            }
+        }
+
+        function addWalkInSale(label, amt, mode) {
+            walkInTodayTotal += amt;
+            document.getElementById("walkInTodayBadge").textContent = "आज के छोटे काम: ₹" + walkInTodayTotal;
+            const fieldId = mode === "upi" ? "closeUpi" : "closeCash";
+            const inp = document.getElementById(fieldId);
+            inp.value = Number(inp.value || 0) + amt;
+            calcClosing();
+            showToast(`${label} (+₹${amt}) आज के हिसाब में जुड़ गया!`, "success");
+        }
+
+        function calcNotesTotal() {
+            const total =
+                Number(document.getElementById("note500").value || 0) * 500 +
+                Number(document.getElementById("note200").value || 0) * 200 +
+                Number(document.getElementById("note100").value || 0) * 100 +
+                Number(document.getElementById("note50").value || 0) * 50 +
+                Number(document.getElementById("note20").value || 0) * 20 +
+                Number(document.getElementById("note10").value || 0) * 10;
+            document.getElementById("notesGrandTotal").textContent = "₹" + total;
+        }
+
+        function printCustomerBill(phone, token) {
+            const c = customers.find(x => x.phone === phone);
+            if (!c) return;
+            const m = customerMeta[phone] || {};
+            const area = document.getElementById("dailyReportPrintArea");
+            area.innerHTML = `
+                <div class="max-w-md mx-auto border-2 border-slate-900 p-5 rounded-xl space-y-3">
+                    <div class="text-center border-b-2 border-slate-900 pb-2">
+                        <h2 class="text-lg font-extrabold">अव्यान टेक्नोलॉजी — पक्का बिल</h2>
+                        <p class="text-xs text-slate-600">76 कुंवरपुर, बरेली | संपर्क: 9557777987</p>
+                        <p class="text-[11px] font-mono text-blue-700 font-bold">SBI UPI: avyaantechnology@sbi</p>
+                    </div>
+                    <div class="space-y-1.5 text-sm">
+                        <div class="flex justify-between"><span>टोकन / Ack नं.:</span><b class="font-mono">${token}</b></div>
+                        <div class="flex justify-between"><span>दिनांक:</span><b>${new Date().toLocaleDateString("hi-IN")}</b></div>
+                        <div class="flex justify-between"><span>ग्राहक:</span><b>${c.name} (${c.phone})</b></div>
+                        <div class="flex justify-between"><span>सेवा:</span><b>${c.service}</b></div>
+                        ${m.govtFee ? `<div class="flex justify-between"><span>सरकारी फीस:</span><b>₹${m.govtFee}</b></div>` : ""}
+                        ${m.svcCharge ? `<div class="flex justify-between"><span>सर्विस चार्ज:</span><b>₹${m.svcCharge}</b></div>` : ""}
+                        <div class="flex justify-between border-t pt-2 text-base"><span>बकाया (Due):</span><b class="text-rose-600">₹${c.due}</b></div>
+                    </div>
+                    <p class="text-center text-[11px] text-slate-500 pt-2 border-t">धन्यवाद! पुनः पधारें 🙏</p>
+                </div>
+            `;
+            area.classList.remove("hidden");
+            window.print();
+            setTimeout(() => area.classList.add("hidden"), 500);
+        }
+
+        function generatePassportSheet() {
+            const file = document.getElementById("passPhotoInput").files[0];
+            if (!file) return;
+            const count = Number(document.getElementById("passPhotoCount").value || 12);
+            const cols = 6;
+            const rows = Math.ceil(count / cols);
+            const canvas = document.getElementById("passPhotoCanvas");
+            const pw = 140, ph = 175, gap = 14;
+            canvas.width = cols * pw + (cols + 1) * gap;
+            canvas.height = rows * ph + (rows + 1) * gap;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            const img = new Image();
+            img.onload = () => {
+                for (let i = 0; i < count; i++) {
+                    const r = Math.floor(i / cols);
+                    const c = i % cols;
+                    const x = gap + c * (pw + gap);
+                    const y = gap + r * (ph + gap);
+                    ctx.drawImage(img, x, y, pw, ph);
+                    ctx.strokeStyle = "#1e293b";
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(x, y, pw, ph);
+                }
+                showToast(`${count} पासपोर्ट फोटो शीट तैयार हो गई!`, "success");
+            };
+            img.src = URL.createObjectURL(file);
+        }
+
+        function downloadPassportSheet() {
+            const canvas = document.getElementById("passPhotoCanvas");
+            if (!canvas.width) { showToast("पहले फोटो चुनें।", "warning"); return; }
+            const a = document.createElement("a");
+            a.download = "Avyaan_Passport_Sheet.png";
+            a.href = canvas.toDataURL("image/png");
+            a.click();
+        }
+
+        function printPassportSheet() {
+            const canvas = document.getElementById("passPhotoCanvas");
+            if (!canvas.width) { showToast("पहले फोटो चुनें।", "warning"); return; }
+            const area = document.getElementById("dailyReportPrintArea");
+            area.innerHTML = `<img src="${canvas.toDataURL("image/png")}" class="w-full max-w-2xl mx-auto">`;
+            area.classList.remove("hidden");
+            window.print();
+            setTimeout(() => area.classList.add("hidden"), 500);
+        }
+
+        function compressImageToTargetKb() {
+            const file = document.getElementById("kbResizeInput").files[0];
+            if (!file) { showToast("पहले फोटो या साइन की इमेज चुनें।", "warning"); return; }
+            const targetKb = Number(document.getElementById("kbTargetSelect").value || 50);
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement("canvas");
+                const scale = Math.min(1, 800 / Math.max(img.width, img.height));
+                canvas.width = Math.round(img.width * scale);
+                canvas.height = Math.round(img.height * scale);
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                let q = 0.92, dataUrl = canvas.toDataURL("image/jpeg", q);
+                while ((dataUrl.length * 0.75) / 1024 > targetKb && q > 0.1) {
+                    q -= 0.08;
+                    dataUrl = canvas.toDataURL("image/jpeg", q);
+                }
+                const finalKb = Math.round((dataUrl.length * 0.75) / 1024);
+                const info = document.getElementById("kbResultInfo");
+                info.classList.remove("hidden");
+                info.textContent = `तैयार! नया साइज: ${finalKb} KB (लक्ष्य: ${targetKb} KB)`;
+                const a = document.createElement("a");
+                a.download = `Avyaan_${targetKb}KB.jpg`;
+                a.href = dataUrl;
+                a.click();
+                showToast(`फोटो ${finalKb} KB में डाउनलोड हो गई!`, "success");
+            };
+            img.src = URL.createObjectURL(file);
+        }
+
+        let currentReceiptPhone = "";
+
+        function drawReceiptImageCanvas(opts) {
+            const canvas = document.getElementById("receiptImgCanvas");
+            const W = 600, H = 760;
+            canvas.width = W;
+            canvas.height = H;
+            const ctx = canvas.getContext("2d");
+
+            // White background
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, W, H);
+
+            // Outer border
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 4;
+            ctx.strokeRect(12, 12, W - 24, H - 24);
+
+            // Header gradient banner
+            const grad = ctx.createLinearGradient(0, 0, W, 140);
+            grad.addColorStop(0, "#0f172a");
+            grad.addColorStop(1, "#1d4ed8");
+            ctx.fillStyle = grad;
+            ctx.fillRect(12, 12, W - 24, 138);
+
+            ctx.fillStyle = "#ffffff";
+            ctx.textAlign = "center";
+            ctx.font = "bold 30px 'Noto Sans Devanagari', Arial, sans-serif";
+            ctx.fillText("अव्यान टेक्नोलॉजी — पक्की रसीद", W / 2, 62);
+
+            ctx.fillStyle = "#cbd5e1";
+            ctx.font = "600 17px 'Noto Sans Devanagari', Arial, sans-serif";
+            ctx.fillText("76 कुंवरपुर, बरेली (उ.प्र.) | संपर्क: 9557777987", W / 2, 98);
+
+            ctx.fillStyle = "#fde047";
+            ctx.font = "bold 16px monospace";
+            ctx.fillText("SBI UPI: avyaantechnology@sbi", W / 2, 128);
+
+            // Rows
+            const rows = [
+                ["दिनांक व समय", opts.date || new Date().toLocaleString("hi-IN")],
+                ["टोकन / संदर्भ नं.", opts.ref || "-"],
+                ["ग्राहक का नाम", opts.name || "-"],
+                ["मोबाइल नंबर", opts.phone || "-"],
+                ["सेवा का प्रकार", opts.service || "-"],
+                ["विवरण / बैंक", opts.detail || "बरेली CSC केंद्र"]
+            ];
+            if (opts.govtFee) rows.push(["सरकारी / पोर्टल फीस", "₹" + opts.govtFee]);
+            if (opts.svcCharge) rows.push(["सर्विस चार्ज", "₹" + opts.svcCharge]);
+
+            let y = 195;
+            rows.forEach(([label, val]) => {
+                ctx.textAlign = "left";
+                ctx.fillStyle = "#64748b";
+                ctx.font = "600 19px 'Noto Sans Devanagari', Arial, sans-serif";
+                ctx.fillText(label, 42, y);
+
+                ctx.textAlign = "right";
+                ctx.fillStyle = "#0f172a";
+                ctx.font = "bold 20px 'Noto Sans Devanagari', Arial, sans-serif";
+                ctx.fillText(String(val).slice(0, 32), W - 42, y);
+
+                ctx.strokeStyle = "#e2e8f0";
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(42, y + 16);
+                ctx.lineTo(W - 42, y + 16);
+                ctx.stroke();
+                y += 50;
+            });
+
+            // Highlight Total / Due box
+            ctx.fillStyle = opts.isDue ? "#fff1f2" : "#ecfdf5";
+            ctx.fillRect(38, y + 8, W - 76, 68);
+            ctx.strokeStyle = opts.isDue ? "#fda4af" : "#6ee7b7";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(38, y + 8, W - 76, 68);
+
+            ctx.textAlign = "left";
+            ctx.fillStyle = "#0f172a";
+            ctx.font = "bold 23px 'Noto Sans Devanagari', Arial, sans-serif";
+            ctx.fillText(opts.amountLabel || "कुल राशि:", 58, y + 50);
+
+            ctx.textAlign = "right";
+            ctx.fillStyle = opts.isDue ? "#e11d48" : "#047857";
+            ctx.font = "bold 28px Arial, sans-serif";
+            ctx.fillText("₹" + (opts.amount || 0), W - 58, y + 52);
+
+            // Footer
+            ctx.textAlign = "center";
+            ctx.fillStyle = "#475569";
+            ctx.font = "600 16px 'Noto Sans Devanagari', Arial, sans-serif";
+            ctx.fillText("यह डिजिटल पक्की रसीद है। धन्यवाद! पुनः पधारें 🙏", W / 2, H - 38);
+        }
+
+        function openCustomerReceiptImageModal(phone, token) {
+            const c = customers.find(x => x.phone === phone);
+            if (!c) return;
+            const m = customerMeta[phone] || {};
+            currentReceiptPhone = cleanPhone10(c.phone);
+            drawReceiptImageCanvas({
+                date: new Date().toLocaleString("hi-IN"),
+                ref: token,
+                name: c.name,
+                phone: c.phone,
+                service: c.service,
+                detail: c.city || "बरेली",
+                govtFee: m.govtFee || 0,
+                svcCharge: m.svcCharge || 0,
+                amountLabel: c.due > 0 ? "बकाया राशि (Due):" : "स्टेटस (भुगतान):",
+                amount: c.due > 0 ? c.due : ((m.govtFee || 0) + (m.svcCharge || 0)),
+                isDue: c.due > 0
+            });
+            const modal = document.getElementById("receiptImageModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function openBankReceiptImageModal() {
+            const phone = cleanPhone10(document.getElementById("recPhone").value);
+            currentReceiptPhone = phone;
+            drawReceiptImageCanvas({
+                date: new Date().toLocaleString("hi-IN"),
+                ref: document.getElementById("recRef").value || ("AVY-" + Date.now().toString().slice(-4)),
+                name: document.getElementById("recName").value || "ग्राहक",
+                phone: phone || "-",
+                service: document.getElementById("recType").value,
+                detail: document.getElementById("recBank").value || "CSC / बैंक केंद्र",
+                amountLabel: "कुल राशि:",
+                amount: document.getElementById("recAmount").value || 0,
+                isDue: false
+            });
+            const modal = document.getElementById("receiptImageModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeReceiptImageModal() {
+            const modal = document.getElementById("receiptImageModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        async function copyReceiptImageAndOpenWa() {
+            const canvas = document.getElementById("receiptImgCanvas");
+            canvas.toBlob(async (blob) => {
+                if (!blob) return;
+                let copied = false;
+                try {
+                    if (navigator.clipboard && window.ClipboardItem) {
+                        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+                        copied = true;
+                    }
+                } catch (e) {}
+
+                if (copied) {
+                    showToast("रसीद इमेज कॉपी हो गई! WhatsApp में Ctrl+V दबाकर भेजें।", "success");
+                } else {
+                    downloadReceiptImage();
+                    showToast("रसीद इमेज डाउनलोड हो गई — WhatsApp में अटैच करके भेजें।", "info");
+                }
+                const waUrl = currentReceiptPhone.length === 10
+                    ? `https://wa.me/91${currentReceiptPhone}`
+                    : `https://wa.me/`;
+                window.open(waUrl, "_blank");
+            }, "image/png");
+        }
+
+        function downloadReceiptImage() {
+            const canvas = document.getElementById("receiptImgCanvas");
+            const a = document.createElement("a");
+            a.download = `Avyaan_Rasid_${currentReceiptPhone || "Receipt"}.png`;
+            a.href = canvas.toDataURL("image/png");
+            a.click();
+            showToast("रसीद इमेज (PNG) डाउनलोड हो गई!", "success");
+        }
+
+        async function shareOrPrintReceiptImage() {
+            const canvas = document.getElementById("receiptImgCanvas");
+            if (navigator.share) {
+                try {
+                    const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
+                    const file = new File([blob], "Avyaan_Rasid.png", { type: "image/png" });
+                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                        await navigator.share({ files: [file], title: "अव्यान टेक्नोलॉजी रसीद" });
+                        return;
+                    }
+                } catch (e) {}
+            }
+            const area = document.getElementById("dailyReportPrintArea");
+            area.innerHTML = `<img src="${canvas.toDataURL("image/png")}" class="max-w-md mx-auto">`;
+            area.classList.remove("hidden");
+            window.print();
+            setTimeout(() => area.classList.add("hidden"), 500);
+        }
+
+        const PRO_TOOLS = [
+            { id: "name_date_photo", cat: "Photo", icon: "fa-id-badge", color: "text-blue-600 bg-blue-50", name: "Name & Date on Photo", desc: "सरकारी फॉर्म के लिए फोटो के नीचे नाम व तारीख लिखें" },
+            { id: "photo_sig_joiner", cat: "Photo", icon: "fa-object-group", color: "text-indigo-600 bg-indigo-50", name: "Photo + Signature Joiner", desc: "फोटो और सिग्नेचर को बॉर्डर के साथ एक इमेज में जोड़ें" },
+            { id: "pan_resizer", cat: "Photo", icon: "fa-address-card", color: "text-rose-600 bg-rose-50", name: "PAN / Sign / Thumb Resizer", desc: "NSDL/UTI पैन कार्ड व एग्जाम के तय साइज में फोटो सेट करें" },
+            { id: "id_card_a4", cat: "Photo", icon: "fa-print", color: "text-amber-600 bg-amber-50", name: "Govt / Farmer ID Card A4 Print", desc: "आधार, पैन, किसान या वोटर कार्ड को A4 पर सही साइज में प्रिंट करें" },
+            { id: "wa_clear_print", cat: "Photo", icon: "fa-wand-magic-sparkles", color: "text-emerald-600 bg-emerald-50", name: "WhatsApp Image / PDF Auto-Clean Print", desc: "खराब WhatsApp फोटो या PDF को अपने आप साफ करके 1-क्लिक प्रिंट करें" },
+            { id: "img_converter", cat: "Photo", icon: "fa-arrows-rotate", color: "text-purple-600 bg-purple-50", name: "Image Format Converter Pro", desc: "JPG, PNG और WebP इमेज को तुरंत दूसरे फॉर्मेट में बदलें" },
+            { id: "jpg_to_pdf", cat: "PDF", icon: "fa-file-pdf", color: "text-red-600 bg-red-50", name: "JPG / PNG to PDF Converter", desc: "1 या कई फोटो को जोड़कर एक साफ PDF फाइल बनाएं" },
+            { id: "pdf_merger", cat: "PDF", icon: "fa-layer-group", color: "text-orange-600 bg-orange-50", name: "PDF Merger", desc: "कई PDF फाइलों को मिलाकर एक PDF बनाएं" },
+            { id: "pdf_splitter", cat: "PDF", icon: "fa-scissors", color: "text-pink-600 bg-pink-50", name: "PDF Splitter", desc: "PDF में से अपनी पसंद के पेज अलग निकालें" },
+            { id: "pdf_watermark", cat: "PDF", icon: "fa-stamp", color: "text-sky-600 bg-sky-50", name: "Add Watermark to PDF", desc: "PDF के हर पेज पर नाम या COPY का वॉटरमार्क लगाएं" },
+            { id: "resume_maker", cat: "Document", icon: "fa-file-lines", color: "text-blue-700 bg-blue-50", name: "Resume / CV Maker", desc: "नौकरी के लिए प्रोफेशनल भारतीय रिज्यूमे प्रिंट/PDF बनाएं" },
+            { id: "biodata_maker", cat: "Document", icon: "fa-heart", color: "text-rose-600 bg-rose-50", name: "Marriage Biodata Maker", desc: "शादी के लिए सुंदर बायोडाटा कार्ड 1 क्लिक में प्रिंट करें" },
+            { id: "csc_stamp", cat: "Document", icon: "fa-certificate", color: "text-indigo-700 bg-indigo-50", name: "CSC Rubber Stamp Maker", desc: "अपनी दुकान की डिजिटल मोहर (PNG) बनाकर डाउनलोड करें" },
+            { id: "age_calc", cat: "Calculator", icon: "fa-cake-candles", color: "text-amber-600 bg-amber-50", name: "Age Calculator (Exam)", desc: "सरकारी फॉर्म कट-ऑफ तारीख के अनुसार सटीक उम्र निकालें" },
+            { id: "emi_calc", cat: "Calculator", icon: "fa-percent", color: "text-emerald-700 bg-emerald-50", name: "Loan EMI & GST Calculator", desc: "लोन किस्त (EMI), कुल ब्याज और GST हिसाब तुरंत निकालें" },
+            { id: "cgpa_calc", cat: "Calculator", icon: "fa-graduation-cap", color: "text-purple-700 bg-purple-50", name: "Percentage, CGPA & Date Calc", desc: "अंक प्रतिशत, CGPA और दो तारीखों के बीच के दिन गिनें" },
+            { id: "typing_test", cat: "Calculator", icon: "fa-keyboard", color: "text-slate-700 bg-slate-100", name: "Typing Speed Test (WPM)", desc: "सरकारी परीक्षा के लिए 60 सेकंड की टाइपिंग स्पीड जांचें" },
+            { id: "qr_wa_util", cat: "Calculator", icon: "fa-qrcode", color: "text-teal-700 bg-teal-50", name: "QR Maker & Direct WhatsApp", desc: "किसी भी लिंक का QR बनाएं या बिना नंबर सेव किए WhatsApp करें" }
+        ];
+
+        function renderProToolsGrid() {
+            const grid = document.getElementById("proToolsGrid");
+            if (!grid) return;
+            const q = (document.getElementById("toolSearchInput")?.value || "").toLowerCase();
+            const cat = document.getElementById("toolCatFilter")?.value || "All";
+            const items = PRO_TOOLS.filter(t => {
+                const matchCat = cat === "All" || t.cat === cat;
+                const matchQ = t.name.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q);
+                return matchCat && matchQ;
+            });
+            grid.innerHTML = items.map(t => `
+                <button onclick="openProTool('${t.id}')" class="text-left p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-blue-400 hover:shadow-md transition-all flex flex-col justify-between gap-2 group">
+                    <div class="flex items-start gap-3">
+                        <span class="w-10 h-10 rounded-xl ${t.color} flex items-center justify-center text-base shrink-0"><i class="fa-solid ${t.icon}"></i></span>
+                        <div>
+                            <h3 class="font-extrabold text-slate-900 text-xs sm:text-sm group-hover:text-blue-700">${t.name}</h3>
+                            <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">${t.desc}</p>
+                        </div>
+                    </div>
+                    <span class="text-[11px] font-bold text-blue-600 self-end">टूल खोलें →</span>
+                </button>
+            `).join("");
+        }
+
+        function closeProToolModal() {
+            const m = document.getElementById("proToolModal");
+            m.classList.add("hidden");
+            m.classList.remove("flex");
+        }
+
+        function openProTool(toolId) {
+            const tool = PRO_TOOLS.find(t => t.id === toolId);
+            if (!tool) return;
+            document.getElementById("proToolTitle").textContent = tool.name;
+            document.getElementById("proToolDesc").textContent = tool.desc;
+            const body = document.getElementById("proToolBody");
+
+            if (toolId === "name_date_photo") {
+                body.innerHTML = `
+                    <input type="file" id="ndFile" accept="image/*" class="text-xs">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="ndName" placeholder="आवेदक का नाम (जैसे RAM KUMAR)" class="px-3 py-2 border rounded-xl text-xs font-bold">
+                        <input type="text" id="ndDate" placeholder="DOP (जैसे 14-12-2026)" class="px-3 py-2 border rounded-xl text-xs font-bold">
+                    </div>
+                    <button onclick="runNameDatePhoto()" class="w-full py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs">फोटो तैयार करें व डाउनलोड करें</button>
+                    <canvas id="ndCanvas" class="hidden max-w-xs mx-auto border rounded-xl"></canvas>`;
+            } else if (toolId === "photo_sig_joiner") {
+                body.innerHTML = `
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="text-xs font-bold block mb-1">1. पासपोर्ट फोटो चुनें</label><input type="file" id="psPhoto" accept="image/*" class="text-xs"></div>
+                        <div><label class="text-xs font-bold block mb-1">2. सिग्नेचर चुनें</label><input type="file" id="psSig" accept="image/*" class="text-xs"></div>
+                    </div>
+                    <button onclick="runPhotoSigJoiner()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs">दोनों को जोड़कर डाउनलोड करें</button>
+                    <canvas id="psCanvas" class="hidden max-w-xs mx-auto border rounded-xl"></canvas>`;
+            } else if (toolId === "pan_resizer") {
+                body.innerHTML = `
+                    <input type="file" id="panFile" accept="image/*" class="text-xs">
+                    <select id="panPreset" class="w-full px-3 py-2 border rounded-xl text-xs font-bold bg-white">
+                        <option value="pan_photo">NSDL PAN फोटो (213×213 px, <30 KB)</option>
+                        <option value="pan_sign">NSDL PAN सिग्नेचर (400×200 px, <20 KB)</option>
+                        <option value="thumb">अंगूठे का निशान / Thumb (240×240 px, <30 KB)</option>
+                    </select>
+                    <button onclick="runPanResizer()" class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-bold text-xs">तय साइज में बदलें व डाउनलोड करें</button>`;
+            } else if (toolId === "id_card_a4") {
+                body.innerHTML = `
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="text-xs font-bold block mb-1">ID कार्ड फ्रंट (आगे)</label><input type="file" id="idFront" accept="image/*" class="text-xs"></div>
+                        <div><label class="text-xs font-bold block mb-1">ID कार्ड बैक (पीछे)</label><input type="file" id="idBack" accept="image/*" class="text-xs"></div>
+                    </div>
+                    <button onclick="runIdCardA4Print()" class="w-full py-2.5 rounded-xl bg-amber-600 text-white font-bold text-xs">A4 पेज पर सही साइज में प्रिंट करें</button>`;
+            } else if (toolId === "wa_clear_print") {
+                body.innerHTML = `
+                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-emerald-900"><i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp बॉट पर आए डॉक्यूमेंट (ऑटो क्यू)</span>
+                            <button onclick="loadWaPrintQueue()" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">रिफ्रेश करें</button>
+                        </div>
+                        <div id="waPrintQueueList" class="text-[11px] text-slate-600 space-y-1.5 max-h-36 overflow-y-auto">रिफ्रेश दबाकर बॉट पर आए फोटो/PDF देखें, या नीचे से सीधे फाइल चुनें।</div>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-700">कंप्यूटर से WhatsApp फोटो या PDF चुनें (चुनते ही ऑटो साफ होगा):</label>
+                        <input type="file" id="waDocFile" accept="image/*,application/pdf" onchange="if(document.getElementById('autoPrintToggle').checked) runWaClearPrint(true);" class="text-xs w-full">
+                        <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                            <input type="checkbox" id="autoPrintToggle" checked class="rounded">
+                            <span>फाइल चुनते ही अपने आप साफ करके प्रिंट (Auto-Print) खोलें</span>
+                        </label>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="runWaClearPrint(true)" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>ऑटो साफ (B&W स्कैन) + प्रिंट</button>
+                        <button onclick="runWaClearPrint(false)" class="flex-1 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs"><i class="fa-solid fa-print mr-1"></i>कलर साफ + प्रिंट</button>
+                    </div>`;
+                loadWaPrintQueue();
+            } else if (toolId === "img_converter") {
+                body.innerHTML = `
+                    <input type="file" id="convFile" accept="image/*" class="text-xs">
+                    <select id="convFormat" class="w-full px-3 py-2 border rounded-xl text-xs font-bold bg-white">
+                        <option value="image/jpeg">JPG में बदलें</option>
+                        <option value="image/png">PNG में बदलें</option>
+                        <option value="image/webp">WebP में बदलें</option>
+                    </select>
+                    <button onclick="runImgConverter()" class="w-full py-2.5 rounded-xl bg-purple-600 text-white font-bold text-xs">कन्वर्ट व डाउनलोड करें</button>`;
+            } else if (toolId === "jpg_to_pdf") {
+                body.innerHTML = `
+                    <input type="file" id="j2pFiles" accept="image/*" multiple class="text-xs">
+                    <button onclick="runJpgToPdf()" class="w-full py-2.5 rounded-xl bg-red-600 text-white font-bold text-xs">सभी फोटो से PDF बनाएं</button>`;
+            } else if (toolId === "pdf_merger") {
+                body.innerHTML = `
+                    <input type="file" id="mergePdfs" accept="application/pdf" multiple class="text-xs">
+                    <button onclick="runPdfMerger()" class="w-full py-2.5 rounded-xl bg-orange-600 text-white font-bold text-xs">PDF जोड़ें (Merge) व डाउनलोड करें</button>`;
+            } else if (toolId === "pdf_splitter") {
+                body.innerHTML = `
+                    <input type="file" id="splitPdfFile" accept="application/pdf" class="text-xs">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="number" id="splitStart" min="1" value="1" placeholder="शुरू पेज (जैसे 1)" class="px-3 py-2 border rounded-xl text-xs">
+                        <input type="number" id="splitEnd" min="1" value="1" placeholder="आखिरी पेज (जैसे 2)" class="px-3 py-2 border rounded-xl text-xs">
+                    </div>
+                    <button onclick="runPdfSplitter()" class="w-full py-2.5 rounded-xl bg-pink-600 text-white font-bold text-xs">चुने हुए पेज अलग PDF में निकालें</button>`;
+            } else if (toolId === "pdf_watermark") {
+                body.innerHTML = `
+                    <input type="file" id="wmPdfFile" accept="application/pdf" class="text-xs">
+                    <input type="text" id="wmText" value="AVYAAN TECHNOLOGY" placeholder="वॉटरमार्क टेक्स्ट लिखें" class="w-full px-3 py-2 border rounded-xl text-xs font-bold">
+                    <button onclick="runPdfWatermark()" class="w-full py-2.5 rounded-xl bg-sky-600 text-white font-bold text-xs">वॉटरमार्क लगाकर PDF डाउनलोड करें</button>`;
+            } else if (toolId === "resume_maker") {
+                body.innerHTML = `
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <input id="resName" placeholder="पूरा नाम *" class="px-3 py-2 border rounded-xl">
+                        <input id="resPhone" placeholder="मोबाइल व ईमेल *" class="px-3 py-2 border rounded-xl">
+                        <input id="resAddr" placeholder="पता (जैसे बरेली, उ.प्र.)" class="px-3 py-2 border rounded-xl col-span-2">
+                        <textarea id="resEdu" rows="2" placeholder="शिक्षा (10th, 12th, Graduation)" class="px-3 py-2 border rounded-xl col-span-2"></textarea>
+                        <textarea id="resSkills" rows="2" placeholder="कौशल व अनुभव (CCC, Typing, Tally)" class="px-3 py-2 border rounded-xl col-span-2"></textarea>
+                    </div>
+                    <button onclick="printResumeDoc()" class="w-full py-2.5 rounded-xl bg-blue-700 text-white font-bold text-xs">प्रोफेशनल Resume प्रिंट / PDF करें</button>`;
+            } else if (toolId === "biodata_maker") {
+                body.innerHTML = `
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <input id="bioName" placeholder="नाम *" class="px-3 py-2 border rounded-xl">
+                        <input id="bioDob" placeholder="जन्मतिथि व समय" class="px-3 py-2 border rounded-xl">
+                        <input id="bioEdu" placeholder="शिक्षा व नौकरी / व्यवसाय" class="px-3 py-2 border rounded-xl">
+                        <input id="bioFather" placeholder="पिता का नाम व व्यवसाय" class="px-3 py-2 border rounded-xl">
+                        <input id="bioContact" placeholder="पता व संपर्क मोबाइल नंबर" class="px-3 py-2 border rounded-xl col-span-2">
+                    </div>
+                    <button onclick="printBiodataDoc()" class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-bold text-xs">शादी बायोडाटा प्रिंट / PDF करें</button>`;
+            } else if (toolId === "csc_stamp") {
+                body.innerHTML = `
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <input id="stLine1" value="AVYAAN TECHNOLOGY" class="px-3 py-2 border rounded-xl font-bold">
+                        <input id="stLine2" value="76 KUNWARPUR, BAREILLY" class="px-3 py-2 border rounded-xl font-bold">
+                    </div>
+                    <button onclick="generateCscStamp()" class="w-full py-2.5 rounded-xl bg-indigo-700 text-white font-bold text-xs">डिजिटल मोहर बनाएं व PNG डाउनलोड करें</button>
+                    <canvas id="stampCanvas" class="mx-auto"></canvas>`;
+            } else if (toolId === "age_calc") {
+                body.innerHTML = `
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div><label class="font-bold block mb-1">जन्मतिथि (DOB)</label><input type="date" id="ageDob" class="w-full px-3 py-2 border rounded-xl"></div>
+                        <div><label class="font-bold block mb-1">कट-ऑफ तारीख</label><input type="date" id="ageTarget" value="${new Date().toISOString().split('T')[0]}" class="w-full px-3 py-2 border rounded-xl"></div>
+                    </div>
+                    <button onclick="calcExactAge()" class="w-full py-2.5 rounded-xl bg-amber-600 text-white font-bold text-xs">सटीक उम्र निकालें</button>
+                    <div id="ageResultBox" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 font-extrabold text-emerald-900 text-center"></div>`;
+            } else if (toolId === "emi_calc") {
+                body.innerHTML = `
+                    <div class="grid grid-cols-3 gap-2 text-xs">
+                        <input type="number" id="emiP" value="100000" placeholder="राशि ₹" class="px-3 py-2 border rounded-xl font-bold">
+                        <input type="number" id="emiR" value="10" step="0.1" placeholder="ब्याज %" class="px-3 py-2 border rounded-xl font-bold">
+                        <input type="number" id="emiN" value="12" placeholder="महीने" class="px-3 py-2 border rounded-xl font-bold">
+                    </div>
+                    <button onclick="calcLoanEmi()" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white font-bold text-xs">EMI व ब्याज निकालें</button>
+                    <div id="emiResultBox" class="hidden p-3 rounded-xl bg-slate-900 text-emerald-400 text-xs font-bold text-center"></div>`;
+            } else if (toolId === "cgpa_calc") {
+                body.innerHTML = `
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <input type="number" id="obtMarks" placeholder="प्राप्तांक (Obtained)" class="px-3 py-2 border rounded-xl">
+                        <input type="number" id="totMarks" placeholder="पूर्णांक (Total)" class="px-3 py-2 border rounded-xl">
+                    </div>
+                    <button onclick="calcPercentCgpa()" class="w-full py-2.5 rounded-xl bg-purple-700 text-white font-bold text-xs">प्रतिशत व CGPA निकालें</button>
+                    <div id="cgpaResultBox" class="hidden p-3 rounded-xl bg-purple-50 border border-purple-200 text-purple-900 font-bold text-center"></div>`;
+            } else if (toolId === "typing_test") {
+                body.innerHTML = `
+                    <p class="p-3 rounded-xl bg-slate-100 text-xs font-mono leading-relaxed" id="typingSample">Avyaan Technology CSC Center provides fast online govt schemes, PAN card, banking and digital services in Bareilly.</p>
+                    <textarea id="typingInput" oninput="checkTypingSpeed()" rows="3" placeholder="ऊपर लिखा वाक्य यहाँ टाइप करना शुरू करें..." class="w-full px-3 py-2 border rounded-xl text-xs font-mono"></textarea>
+                    <div id="typingStats" class="text-xs font-extrabold text-blue-700">स्पीड: 0 WPM | शुद्धता: 100%</div>`;
+            } else if (toolId === "qr_wa_util") {
+                body.innerHTML = `
+                    <div class="space-y-3 text-xs">
+                        <div class="flex gap-2">
+                            <input type="text" id="utilQrText" placeholder="कोई भी लिंक या टेक्स्ट लिखें..." class="flex-1 px-3 py-2 border rounded-xl">
+                            <button onclick="makeUtilQr()" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold">QR बनाएं</button>
+                        </div>
+                        <div id="utilQrBox" class="flex justify-center"></div>
+                        <hr>
+                        <div class="flex gap-2">
+                            <input type="tel" id="utilWaNum" maxlength="10" placeholder="बिना सेव किए WhatsApp नं." class="flex-1 px-3 py-2 border rounded-xl">
+                            <button onclick="openDirectWaNum()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold">WhatsApp खोलें</button>
+                        </div>
+                    </div>`;
+            }
+
+            const m = document.getElementById("proToolModal");
+            m.classList.remove("hidden");
+            m.classList.add("flex");
+        }
+
+        function loadImgFromFile(file) {
+            return new Promise((res, rej) => {
+                const img = new Image();
+                img.onload = () => res(img);
+                img.onerror = rej;
+                img.src = URL.createObjectURL(file);
+            });
+        }
+
+        async function runNameDatePhoto() {
+            const f = document.getElementById("ndFile").files[0];
+            if (!f) return showToast("पहले फोटो चुनें।", "warning");
+            const img = await loadImgFromFile(f);
+            const canvas = document.getElementById("ndCanvas");
+            canvas.width = 400; canvas.height = 500;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, 400, 500);
+            ctx.drawImage(img, 0, 0, 400, 415);
+            ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 415, 400, 85);
+            ctx.fillStyle = "#000000"; ctx.textAlign = "center";
+            ctx.font = "bold 22px Arial"; ctx.fillText((document.getElementById("ndName").value || "NAME").toUpperCase(), 200, 452);
+            ctx.font = "bold 18px Arial"; ctx.fillText("DOP: " + (document.getElementById("ndDate").value || ""), 200, 482);
+            canvas.classList.remove("hidden");
+            const a = document.createElement("a"); a.download = "Avyaan_NameDate_Photo.jpg"; a.href = canvas.toDataURL("image/jpeg", 0.92); a.click();
+        }
+
+        async function runPhotoSigJoiner() {
+            const f1 = document.getElementById("psPhoto").files[0], f2 = document.getElementById("psSig").files[0];
+            if (!f1 || !f2) return showToast("फोटो और सिग्नेचर दोनों चुनें।", "warning");
+            const img1 = await loadImgFromFile(f1), img2 = await loadImgFromFile(f2);
+            const canvas = document.getElementById("psCanvas");
+            canvas.width = 360; canvas.height = 500;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, 360, 500);
+            ctx.drawImage(img1, 10, 10, 340, 360);
+            ctx.strokeStyle = "#000"; ctx.lineWidth = 3; ctx.strokeRect(10, 10, 340, 360);
+            ctx.drawImage(img2, 10, 380, 340, 110);
+            ctx.strokeRect(10, 380, 340, 110);
+            canvas.classList.remove("hidden");
+            const a = document.createElement("a"); a.download = "Avyaan_Photo_Sign.jpg"; a.href = canvas.toDataURL("image/jpeg", 0.92); a.click();
+        }
+
+        async function runPanResizer() {
+            const f = document.getElementById("panFile").files[0];
+            if (!f) return showToast("पहले इमेज चुनें।", "warning");
+            const preset = document.getElementById("panPreset").value;
+            const dims = preset === "pan_photo" ? [213, 213, 28] : preset === "pan_sign" ? [400, 200, 18] : [240, 240, 28];
+            const img = await loadImgFromFile(f);
+            const c = document.createElement("canvas"); c.width = dims[0]; c.height = dims[1];
+            c.getContext("2d").drawImage(img, 0, 0, dims[0], dims[1]);
+            let q = 0.9, url = c.toDataURL("image/jpeg", q);
+            while ((url.length * 0.75) / 1024 > dims[2] && q > 0.1) { q -= 0.08; url = c.toDataURL("image/jpeg", q); }
+            const a = document.createElement("a"); a.download = `Avyaan_${preset}.jpg`; a.href = url; a.click();
+            showToast("तय PAN/Exam साइज में डाउनलोड हो गया!", "success");
+        }
+
+        async function runIdCardA4Print() {
+            const f1 = document.getElementById("idFront").files[0], f2 = document.getElementById("idBack").files[0];
+            if (!f1) return showToast("कम से कम ID कार्ड फ्रंट चुनें।", "warning");
+            const u1 = URL.createObjectURL(f1), u2 = f2 ? URL.createObjectURL(f2) : "";
+            const area = document.getElementById("dailyReportPrintArea");
+            area.innerHTML = `<div class="flex flex-wrap gap-6 justify-center p-6"><img src="${u1}" style="width:85.6mm;height:54mm;object-fit:cover;border:1px solid #000">${u2 ? `<img src="${u2}" style="width:85.6mm;height:54mm;object-fit:cover;border:1px solid #000">` : ""}</div>`;
+            area.classList.remove("hidden"); window.print(); setTimeout(() => area.classList.add("hidden"), 500);
+        }
+
+        function autoEnhanceCanvas(canvas, bw) {
+            const ctx = canvas.getContext("2d");
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const d = imgData.data;
+            for (let i = 0; i < d.length; i += 4) {
+                if (bw) {
+                    const avg = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                    let v = (avg - 128) * 1.65 + 142;
+                    if (v > 210) v = 255;
+                    if (v < 45) v = 0;
+                    d[i] = d[i + 1] = d[i + 2] = Math.max(0, Math.min(255, v));
+                } else {
+                    d[i] = Math.max(0, Math.min(255, (d[i] - 128) * 1.25 + 136));
+                    d[i + 1] = Math.max(0, Math.min(255, (d[i + 1] - 128) * 1.25 + 136));
+                    d[i + 2] = Math.max(0, Math.min(255, (d[i + 2] - 128) * 1.25 + 136));
+                }
+            }
+            ctx.putImageData(imgData, 0, 0);
+        }
+
+        async function renderPdfPagesToImages(arrayBuffer, bw) {
+            if (typeof pdfjsLib === "undefined") throw new Error("PDF.js not loaded");
+            pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            const urls = [];
+            for (let p = 1; p <= pdf.numPages; p++) {
+                const page = await pdf.getPage(p);
+                const viewport = page.getViewport({ scale: 2.0 });
+                const c = document.createElement("canvas");
+                c.width = viewport.width; c.height = viewport.height;
+                await page.render({ canvasContext: c.getContext("2d"), viewport }).promise;
+                autoEnhanceCanvas(c, bw);
+                urls.push(c.toDataURL("image/jpeg", 0.92));
+            }
+            return urls;
+        }
+
+        async function printEnhancedUrls(urls) {
+            const area = document.getElementById("dailyReportPrintArea");
+            area.innerHTML = urls.map(u => `<div class="mb-4 text-center" style="page-break-after:always;"><img src="${u}" class="max-w-full mx-auto"></div>`).join("");
+            area.classList.remove("hidden");
+            window.print();
+            setTimeout(() => area.classList.add("hidden"), 700);
+        }
+
+        async function runWaClearPrint(bw) {
+            const f = document.getElementById("waDocFile").files[0];
+            if (!f) return showToast("कृपया फोटो या PDF फाइल चुनें।", "warning");
+            showToast("क्वालिटी ऑटो-ठीक की जा रही है...", "info");
+            try {
+                if (f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf")) {
+                    const urls = await renderPdfPagesToImages(await f.arrayBuffer(), bw);
+                    await printEnhancedUrls(urls);
+                } else {
+                    const img = await loadImgFromFile(f);
+                    const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+                    c.getContext("2d").drawImage(img, 0, 0);
+                    autoEnhanceCanvas(c, bw);
+                    await printEnhancedUrls([c.toDataURL("image/jpeg", 0.92)]);
+                }
+            } catch (err) {
+                showToast("फाइल प्रोसेस करने में समस्या आई।", "warning");
+            }
+        }
+
+        async function loadWaPrintQueue() {
+            const box = document.getElementById("waPrintQueueList");
+            if (!box) return;
+            try {
+                const res = await fetch("/api/print-queue");
+                const data = await res.json();
+                if (!data.items || data.items.length === 0) {
+                    box.innerHTML = "अभी बॉट पर कोई नया फोटो/PDF नहीं आया है।";
+                    return;
+                }
+                box.innerHTML = data.items.map(item => `
+                    <div class="flex items-center justify-between bg-white p-2 rounded-lg border border-emerald-200">
+                        <div><b>${item.name}</b> (${item.phone})<br><span class="text-[10px] text-slate-400">${item.filename} • ${item.time}</span></div>
+                        <button onclick="printQueueMedia('${item.id}', '${item.type}', true)" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold">साफ व प्रिंट</button>
+                    </div>
+                `).join("");
+            } catch (e) {
+                box.innerHTML = "लाइव सर्वर (/crm) पर चलने पर WhatsApp बॉट से आए फोटो/PDF यहाँ दिखेंगे।";
+            }
+        }
+
+        async function printQueueMedia(id, type, bw) {
+            showToast("WhatsApp फाइल साफ करके प्रिंट हो रही है...", "info");
+            const res = await fetch(`/api/media/${id}`);
+            const blob = await res.blob();
+            if (type === "document" || blob.type.includes("pdf")) {
+                const urls = await renderPdfPagesToImages(await blob.arrayBuffer(), bw);
+                await printEnhancedUrls(urls);
+            } else {
+                const img = await loadImgFromFile(blob);
+                const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+                c.getContext("2d").drawImage(img, 0, 0);
+                autoEnhanceCanvas(c, bw);
+                await printEnhancedUrls([c.toDataURL("image/jpeg", 0.92)]);
+            }
+        }
+
+        async function runImgConverter() {
+            const f = document.getElementById("convFile").files[0];
+            if (!f) return showToast("इमेज चुनें।", "warning");
+            const fmt = document.getElementById("convFormat").value;
+            const img = await loadImgFromFile(f);
+            const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+            c.getContext("2d").drawImage(img, 0, 0);
+            const ext = fmt.split("/")[1];
+            const a = document.createElement("a"); a.download = `Avyaan_Converted.${ext}`; a.href = c.toDataURL(fmt, 0.92); a.click();
+        }
+
+        async function runJpgToPdf() {
+            const files = document.getElementById("j2pFiles").files;
+            if (!files.length || typeof PDFLib === "undefined") return showToast("कृपया फोटो चुनें।", "warning");
+            const pdfDoc = await PDFLib.PDFDocument.create();
+            for (const f of files) {
+                const bytes = await f.arrayBuffer();
+                const img = f.type.includes("png") ? await pdfDoc.embedPng(bytes) : await pdfDoc.embedJpg(bytes);
+                const page = pdfDoc.addPage([img.width, img.height]);
+                page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
+            }
+            const out = await pdfDoc.save();
+            const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([out], { type: "application/pdf" })); a.download = "Avyaan_Images.pdf"; a.click();
+            showToast("PDF तैयार होकर डाउनलोड हो गई!", "success");
+        }
+
+        async function runPdfMerger() {
+            const files = document.getElementById("mergePdfs").files;
+            if (files.length < 2 || typeof PDFLib === "undefined") return showToast("कम से कम 2 PDF फाइल चुनें।", "warning");
+            const merged = await PDFLib.PDFDocument.create();
+            for (const f of files) {
+                const doc = await PDFLib.PDFDocument.load(await f.arrayBuffer());
+                const pages = await merged.copyPages(doc, doc.getPageIndices());
+                pages.forEach(p => merged.addPage(p));
+            }
+            const out = await merged.save();
+            const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([out], { type: "application/pdf" })); a.download = "Avyaan_Merged.pdf"; a.click();
+            showToast("PDF मर्ज होकर डाउनलोड हो गई!", "success");
+        }
+
+        async function runPdfSplitter() {
+            const f = document.getElementById("splitPdfFile").files[0];
+            if (!f || typeof PDFLib === "undefined") return showToast("PDF फाइल चुनें।", "warning");
+            const src = await PDFLib.PDFDocument.load(await f.arrayBuffer());
+            const s = Math.max(1, Number(document.getElementById("splitStart").value || 1)) - 1;
+            const e = Math.min(src.getPageCount(), Number(document.getElementById("splitEnd").value || 1)) - 1;
+            const outDoc = await PDFLib.PDFDocument.create();
+            const idxs = []; for (let i = s; i <= e; i++) idxs.push(i);
+            const pages = await outDoc.copyPages(src, idxs);
+            pages.forEach(p => outDoc.addPage(p));
+            const out = await outDoc.save();
+            const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([out], { type: "application/pdf" })); a.download = "Avyaan_Split.pdf"; a.click();
+        }
+
+        async function runPdfWatermark() {
+            const f = document.getElementById("wmPdfFile").files[0];
+            if (!f || typeof PDFLib === "undefined") return showToast("PDF फाइल चुनें।", "warning");
+            const doc = await PDFLib.PDFDocument.load(await f.arrayBuffer());
+            const text = document.getElementById("wmText").value || "AVYAAN TECHNOLOGY";
+            doc.getPages().forEach(p => {
+                const { width, height } = p.getSize();
+                p.drawText(text, { x: width * 0.2, y: height * 0.5, size: 32, opacity: 0.25, rotate: PDFLib.degrees(35) });
+            });
+            const out = await doc.save();
+            const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([out], { type: "application/pdf" })); a.download = "Avyaan_Watermarked.pdf"; a.click();
+        }
+
+        function printResumeDoc() {
+            const area = document.getElementById("dailyReportPrintArea");
+            area.innerHTML = `<div class="max-w-xl mx-auto p-6 border-2 border-slate-900 space-y-4">
+                <div class="border-b-2 border-slate-900 pb-2"><h1 class="text-2xl font-extrabold">${document.getElementById("resName").value || "NAME"}</h1><p class="text-xs">${document.getElementById("resPhone").value} | ${document.getElementById("resAddr").value}</p></div>
+                <div><h3 class="font-bold text-sm uppercase text-blue-800">Education</h3><p class="text-xs whitespace-pre-line">${document.getElementById("resEdu").value}</p></div>
+                <div><h3 class="font-bold text-sm uppercase text-blue-800">Skills & Experience</h3><p class="text-xs whitespace-pre-line">${document.getElementById("resSkills").value}</p></div>
+            </div>`;
+            area.classList.remove("hidden"); window.print(); setTimeout(() => area.classList.add("hidden"), 500);
+        }
+
+        function printBiodataDoc() {
+            const area = document.getElementById("dailyReportPrintArea");
+            area.innerHTML = `<div class="max-w-lg mx-auto p-6 border-4 border-double border-rose-700 rounded-xl space-y-3">
+                <h1 class="text-xl font-extrabold text-center text-rose-800 border-b pb-2">|| श्री गणेशाय नमः — विवाह बायोडाटा ||</h1>
+                <p class="text-sm"><b>नाम:</b> ${document.getElementById("bioName").value}</p>
+                <p class="text-sm"><b>जन्मतिथि व समय:</b> ${document.getElementById("bioDob").value}</p>
+                <p class="text-sm"><b>शिक्षा व कार्य:</b> ${document.getElementById("bioEdu").value}</p>
+                <p class="text-sm"><b>पिता का नाम:</b> ${document.getElementById("bioFather").value}</p>
+                <p class="text-sm"><b>संपर्क व पता:</b> ${document.getElementById("bioContact").value}</p>
+            </div>`;
+            area.classList.remove("hidden"); window.print(); setTimeout(() => area.classList.add("hidden"), 500);
+        }
+
+        function generateCscStamp() {
+            const c = document.getElementById("stampCanvas"); c.width = 280; c.height = 120;
+            const ctx = c.getContext("2d");
+            ctx.strokeStyle = "#1d4ed8"; ctx.lineWidth = 4; ctx.strokeRect(8, 8, 264, 104);
+            ctx.fillStyle = "#1d4ed8"; ctx.textAlign = "center";
+            ctx.font = "bold 20px Arial"; ctx.fillText(document.getElementById("stLine1").value, 140, 52);
+            ctx.font = "bold 13px Arial"; ctx.fillText(document.getElementById("stLine2").value, 140, 82);
+            const a = document.createElement("a"); a.download = "Avyaan_Stamp.png"; a.href = c.toDataURL("image/png"); a.click();
+        }
+
+        function calcExactAge() {
+            const d1 = new Date(document.getElementById("ageDob").value), d2 = new Date(document.getElementById("ageTarget").value);
+            if (isNaN(d1) || isNaN(d2)) return;
+            let y = d2.getFullYear() - d1.getFullYear(), m = d2.getMonth() - d1.getMonth(), d = d2.getDate() - d1.getDate();
+            if (d < 0) { m--; d += 30; } if (m < 0) { y--; m += 12; }
+            const box = document.getElementById("ageResultBox"); box.classList.remove("hidden");
+            box.textContent = `उम्र: ${y} वर्ष, ${m} माह, ${d} दिन`;
+        }
+
+        function calcLoanEmi() {
+            const P = Number(document.getElementById("emiP").value), r = Number(document.getElementById("emiR").value) / 1200, n = Number(document.getElementById("emiN").value);
+            const emi = Math.round((P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1));
+            const box = document.getElementById("emiResultBox"); box.classList.remove("hidden");
+            box.textContent = `मासिक EMI: ₹${emi} | कुल भुगतान: ₹${emi * n}`;
+        }
+
+        function calcPercentCgpa() {
+            const obt = Number(document.getElementById("obtMarks").value), tot = Number(document.getElementById("totMarks").value || 1);
+            const pct = ((obt / tot) * 100).toFixed(2);
+            const box = document.getElementById("cgpaResultBox"); box.classList.remove("hidden");
+            box.textContent = `प्रतिशत: ${pct}% | अनुमानित CGPA: ${(pct / 9.5).toFixed(2)}`;
+        }
+
+        let typingStart = null;
+        function checkTypingSpeed() {
+            if (!typingStart) typingStart = Date.now();
+            const txt = document.getElementById("typingInput").value;
+            const mins = Math.max(0.05, (Date.now() - typingStart) / 60000);
+            const words = txt.trim().split(/\s+/).filter(Boolean).length;
+            document.getElementById("typingStats").textContent = `स्पीड: ${Math.round(words / mins)} WPM`;
+        }
+
+        function makeUtilQr() {
+            const box = document.getElementById("utilQrBox"); box.innerHTML = "";
+            if (typeof QRCode !== "undefined") new QRCode(box, { text: document.getElementById("utilQrText").value || "AVYAAN TECHNOLOGY", width: 150, height: 150 });
+        }
+
+        function openDirectWaNum() {
+            const p = cleanPhone10(document.getElementById("utilWaNum").value);
+            if (p.length !== 10) return showToast("10-अंकों का नंबर डालें।", "warning");
+            window.open(`https://wa.me/91${p}`, "_blank");
+        }
+
         window.onload = function () {
+            initAppIconAndManifest();
             loadLocalCache();
             renderAll();
             updateTabSbiQr();
-            syncFromGoogleCloudNow();
+            syncFromGoogleCloudNow(false);
+            startAutoSyncTimer();
         };
     </script>
 </body>
