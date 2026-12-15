@@ -219,6 +219,147 @@ def health():
 
 
 
+
+@app.route("/cm", methods=["GET"])
+@app.route("/cm-kamal", methods=["GET"])
+def cm_kamal_booking_page():
+    """Short public appointment booking page for CM Kamal Yojana."""
+    return """<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CM कमल योजना टोकन — AVYAAN TECHNOLOGY</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(135deg,#064e3b,#0f172a);font-family:system-ui,-apple-system,sans-serif;color:#0f172a;display:flex;align-items:center;justify-content:center;padding:14px}
+.card{max-width:440px;width:100%;background:#fff;border-radius:24px;padding:22px;box-shadow:0 24px 48px rgba(0,0,0,0.45)}
+.hdr{background:linear-gradient(135deg,#ea580c,#c2410c);color:#fff;padding:16px;border-radius:16px;text-align:center;margin-bottom:14px}
+.hdr h1{margin:0;font-size:20px;font-weight:900}
+.hdr p{margin:4px 0 0;font-size:12.5px;opacity:.95}
+.docs{background:#fff7ed;border:1.5px solid #fed7aa;border-radius:14px;padding:11px 14px;font-size:12.5px;color:#7c2d12;margin-bottom:14px;line-height:1.5}
+label{display:block;font-size:12.5px;font-weight:800;color:#334155;margin:10px 0 4px}
+input{width:100%;padding:11px 13px;border:1.5px solid #cbd5e1;border-radius:12px;font-size:15px;outline:none}
+input:focus{border-color:#ea580c}
+.btn{width:100%;margin-top:16px;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-size:16px;font-weight:900;cursor:pointer}
+.btn:disabled{opacity:.6}
+.res{display:none;margin-top:16px;background:#ecfdf5;border:2px solid #10b981;border-radius:18px;padding:18px;text-align:center}
+.tok{font-size:44px;font-weight:950;color:#065f46;margin:6px 0}
+.meta{font-size:13.5px;color:#064e3b;line-height:1.6}
+.err{display:none;margin-top:12px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:10px;border-radius:12px;font-size:13px;font-weight:700}
+.foot{text-align:center;margin-top:14px;font-size:11.5px;color:#64748b}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="hdr">
+    <h1>🪷 CM कमल योजना — ऑनलाइन टोकन</h1>
+    <p>AVYAAN TECHNOLOGY • 76 कुंवरपुर, बरेली</p>
+  </div>
+  <div class="docs">
+    <b>📋 साथ लाने वाले ज़रूरी दस्तावेज़:</b><br>
+    • आधार कार्ड व राशन कार्ड / फैमिली ID<br>
+    • बैंक पासबुक व 2 पासपोर्ट फोटो<br>
+    • आधार से लिंक मोबाइल नंबर
+  </div>
+  <form id="cmForm" onsubmit="bookCmToken(event)">
+    <label>पूरा नाम *</label>
+    <input id="cmName" type="text" required placeholder="जैसे: राकेश कुमार">
+    <label>मोबाइल नंबर (10 अंक) *</label>
+    <input id="cmPhone" type="tel" maxlength="10" required placeholder="जैसे: 9876543210">
+    <label>पता / मोहल्ला / गाँव (वैकल्पिक)</label>
+    <input id="cmCity" type="text" placeholder="जैसे: कुंवरपुर, बरेली">
+    <button class="btn" id="cmBtn" type="submit">🎫 मेरा टोकन बुक करें</button>
+  </form>
+  <div class="err" id="cmErr"></div>
+  <div class="res" id="cmRes">
+    <div style="font-size:13px;font-weight:800;color:#047857">✅ आपका अपॉइंटमेंट / टोकन कन्फर्म हो गया!</div>
+    <div class="tok" id="resCode">AVN-001</div>
+    <div class="meta" id="resMeta"></div>
+  </div>
+  <div class="foot">सहायता के लिए संपर्क: 📞 9557777987</div>
+</div>
+<script>
+async function bookCmToken(e){
+  e.preventDefault();
+  const btn = document.getElementById("cmBtn");
+  const errEl = document.getElementById("cmErr");
+  const resEl = document.getElementById("cmRes");
+  errEl.style.display = "none";
+  const name = document.getElementById("cmName").value.trim();
+  const phone = document.getElementById("cmPhone").value.replace(/\D/g, "").slice(-10);
+  const city = document.getElementById("cmCity").value.trim() || "बरेली";
+  if(phone.length !== 10){
+    errEl.textContent = "कृपया सही 10-अंकों का मोबाइल नंबर डालें।";
+    errEl.style.display = "block";
+    return;
+  }
+  btn.disabled = true; btn.textContent = "टोकन बन रहा है...";
+  try{
+    const r = await fetch("/api/cm-kamal-book", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({name, phone, city})
+    });
+    const d = await r.json();
+    if(d && d.ok && d.token){
+      document.getElementById("cmForm").style.display = "none";
+      document.getElementById("resCode").textContent = d.token.code;
+      document.getElementById("resMeta").innerHTML =
+        `<b>नाम:</b> ${d.token.name}<br>` +
+        `<b>सेवा:</b> ${d.token.service}<br>` +
+        `<b>अभी चल रहा टोकन:</b> ${d.serving_code || "जल्द शुरू"}<br>` +
+        `<b>आपसे आगे प्रतीक्षा में:</b> ${d.waiting_ahead} लोग<br>` +
+        (d.duplicate ? `<div style="margin-top:6px;color:#b45309;font-weight:700">ℹ️ आपका यह टोकन पहले से सक्रिय है।</div>` : "");
+      resEl.style.display = "block";
+    }else{
+      errEl.textContent = (d && d.error) || "टोकन बुक नहीं हो सका, कृपया पुनः प्रयास करें।";
+      errEl.style.display = "block";
+    }
+  }catch(ex){
+    errEl.textContent = "नेटवर्क त्रुटि, कृपया पुनः प्रयास करें।";
+    errEl.style.display = "block";
+  }finally{
+    btn.disabled = false; btn.textContent = "🎫 मेरा टोकन बुक करें";
+  }
+}
+</script>
+</body></html>""", 200
+
+
+@app.route("/api/cm-kamal-book", methods=["POST"])
+def api_cm_kamal_book():
+    """Book CM Kamal Yojana appointment directly into active live Token Queue (no duplicates)."""
+    payload = request.get_json(silent=True) or {}
+    name = str(payload.get("name", "")).strip()
+    phone10 = "".join(ch for ch in str(payload.get("phone", "")) if ch.isdigit())[-10:]
+    city = str(payload.get("city", "बरेली")).strip() or "बरेली"
+    if len(phone10) != 10:
+        return jsonify({"ok": False, "error": "सही 10-अंकों का मोबाइल नंबर डालें।"}), 400
+    st = ensure_today_token_state()
+    existing = next((t for t in st["tokens"] if t.get("phone") == phone10 and t.get("status") in ("waiting", "serving")), None)
+    if existing:
+        waiting_ahead = sum(1 for x in st["tokens"] if x.get("status") == "waiting" and int(x.get("num", 0) or 0) < int(existing.get("num", 0) or 0))
+        return jsonify({"ok": True, "duplicate": True, "token": existing, "serving_code": st.get("serving_code") or "जल्द शुरू", "waiting_ahead": waiting_ahead}), 200
+    tok, st = issue_server_token(name or "ग्राहक", phone10, "CM कमल योजना", source="CM-Kamal-QR")
+    waiting_ahead = sum(1 for x in st["tokens"] if x.get("status") == "waiting" and int(x.get("num", 0) or 0) < int(tok.get("num", 0) or 0))
+    cur_srv = st.get("serving_code") or "जल्द शुरू"
+    try:
+        append_customer("91" + phone10, name or "ग्राहक", "CM कमल योजना", city)
+    except Exception:
+        pass
+    wa_msg = (
+        f"🪷 *AVYAAN TECHNOLOGY — CM कमल योजना टोकन*\n\n"
+        f"नमस्ते {tok['name']} जी! 🙏\n"
+        f"आपका टोकन नंबर: *{tok['code']}*\n"
+        f"सेवा: CM कमल योजना\n"
+        f"अभी चल रहा टोकन: *{cur_srv}*\n"
+        f"आपसे आगे प्रतीक्षा में: *{waiting_ahead}* लोग\n\n"
+        f"📍 76 कुंवरपुर, बरेली"
+    )
+    wa_res = send_whatsapp_smart("91" + phone10, wa_msg, template_params=[tok["name"], tok["code"], "CM कमल योजना", cur_srv, str(waiting_ahead)])
+    return jsonify({"ok": True, "duplicate": False, "token": tok, "serving_code": cur_srv, "waiting_ahead": waiting_ahead, "wa_result": wa_res}), 200
+
+
 @app.route("/tv", methods=["GET"])
 def tv_token_display():
     """Standalone live TV / waiting-area display screen for Avyaan Technology."""
