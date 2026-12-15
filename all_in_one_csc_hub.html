@@ -2491,11 +2491,15 @@
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ action: "add", token: tok, date: st.date, send_whatsapp: !!autoWa })
-            }).catch(() => {});
-
-            if (autoWa && phone && phone.length === 10) {
-                shareTokenWhatsApp(code);
-            }
+            })
+            .then(r => r.json())
+            .then(res => {
+                if (autoWa && phone && phone.length === 10 && res && res.wa_result) {
+                    if (res.wa_result.messages) showToast("📲 WhatsApp पर टोकन ऑटो भेजा गया!", "success");
+                    else if (res.wa_result.error) showToast("⚠️ WhatsApp ऑटो एरर: " + (res.wa_result.error.message || JSON.stringify(res.wa_result.error)), "warning");
+                }
+            })
+            .catch(() => {});
 
             if (shouldPrint) {
                 printTokenSlip(code);
@@ -2520,8 +2524,15 @@
             fetch("/api/tokens", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ action: "serve", code: code, date: st.date })
-            }).catch(() => {});
+                body: JSON.stringify({ action: "serve", code: code, date: st.date, send_whatsapp: true })
+            })
+            .then(r => r.json())
+            .then(res => {
+                if (res && res.wa_result && res.wa_result.messages) {
+                    showToast("📲 अगले ग्राहक को WhatsApp कॉल ऑटो भेजा गया!", "success");
+                }
+            })
+            .catch(() => {});
         }
 
         function callNextToken() {
@@ -2555,7 +2566,7 @@
             fetch("/api/tokens", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ action: "status", code: code, status: newStatus, date: st.date })
+                body: JSON.stringify({ action: "status", code: code, status: newStatus, date: st.date, send_whatsapp: true })
             }).catch(() => {});
         }
 
