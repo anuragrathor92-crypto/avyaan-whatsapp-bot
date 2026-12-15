@@ -1066,6 +1066,27 @@
             e.target.reset();
             document.getElementById("custCity").value = "बरेली";
             await pushCustomerToGoogleSheet(newCust);
+            try {
+                const waResp = await fetch("/api/send-whatsapp", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        phone: newCust.phone,
+                        name: newCust.name,
+                        service: newCust.service,
+                        status: newCust.status,
+                        due: newCust.due
+                    })
+                });
+                const waData = await waResp.json();
+                if (waData && waData.ok) {
+                    showToast("📲 WhatsApp ऑटो-मैसेज बैकग्राउंड में भेज दिया गया!", "success");
+                } else {
+                    showToast("ℹ️ ग्राहक सेव हुआ (Meta 24h नियम: ग्राहक ने 24h में बोट को मैसेज न किया हो तो बैकग्राउंड WA ब्लॉक होता है)", "warning");
+                }
+            } catch (waErr) {
+                console.warn("Auto WA error:", waErr);
+            }
         }
 
         async function markCustomerDone(phone) {
