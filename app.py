@@ -80,6 +80,64 @@ def fetch_whatsapp_media(media_id: str):
     return None, None
 
 
+WHATSAPP_TEMPLATE_NAME = os.environ.get("WHATSAPP_TEMPLATE_NAME", "").strip()
+WHATSAPP_TEMPLATE_LANG = os.environ.get("WHATSAPP_TEMPLATE_LANG", "hi").strip() or "hi"
+RECENT_USER_CHATS = {}
+LAST_WA_STATUSES = []
+
+
+def is_within_24h_window(phone: str) -> bool:
+    ts = RECENT_USER_CHATS.get(phone)
+    if not ts:
+        return False
+    return (datetime.datetime.now() - ts).total_seconds() < 86000
+
+
+def send_whatsapp_template(to_phone: str, template_name: str, params=None, lang_code: str = None) -> dict:
+    """Send an approved Meta Utility Template (works 24x7 even without prior customer message)."""
+    if not WHATSAPP_TOKEN or not PHONE_NUMBER_ID:
+        return {"error": "WHATSAPP_TOKEN or PHONE_NUMBER_ID not configured"}
+    headers = {
+        "Authorization": f"Bearer {WHATSAPP_TOKEN}",
+        "Content-Type": "application/json",
+    }
+    tpl = {
+        "name": template_name,
+        "language": {"code": lang_code or WHATSAPP_TEMPLATE_LANG},
+    }
+    if params:
+        tpl["components"] = [{
+            "type": "body",
+            "parameters": [{"type": "text", "text": str(p)[:120]} for p in params],
+        }]
+    payload = {
+        "messaging_product": "whatsapp",
+        "to": to_phone,
+        "type": "template",
+        "template": tpl,
+    }
+    resp = requests.post(GRAPH_API_URL, headers=headers, json=payload, timeout=15)
+    return resp.json()
+
+
+def send_whatsapp_smart(to_phone: str, message_text: str, template_params=None) -> dict:
+    """Send free-form text if inside 24h window (or no template set), else send approved Utility Template."""
+    if WHATSAPP_TEMPLATE_NAME and not is_within_24h_window(to_phone):
+        res = send_whatsapp_template(to_phone, WHATSAPP_TEMPLATE_NAME, params=template_params)
+        if isinstance(res, dict) and "messages" in res:
+            res["_mode"] = "template"
+            return res
+    res = send_whatsapp_text(to_phone, message_text)
+    if isinstance(res, dict) and "error" in res and WHATSAPP_TEMPLATE_NAME:
+        tpl_res = send_whatsapp_template(to_phone, WHATSAPP_TEMPLATE_NAME, params=template_params)
+        if isinstance(tpl_res, dict) and "messages" in tpl_res:
+            tpl_res["_mode"] = "template_fallback"
+            return tpl_res
+    if isinstance(res, dict):
+        res["_mode"] = "text"
+    return res
+
+
 def send_whatsapp_text(to_phone: str, message_text: str) -> dict:
     """Send a text message using Meta Official WhatsApp Cloud API."""
     if not WHATSAPP_TOKEN or not PHONE_NUMBER_ID:
@@ -204,6 +262,19 @@ def privacy_policy():
 
 
 
+
+@app.route("/api/wa-debug", methods=["GET"])
+def api_wa_debug():
+    """Live Meta WhatsApp delivery status & config diagnostic."""
+    return jsonify({
+        "token_configured": bool(WHATSAPP_TOKEN),
+        "phone_number_id_configured": bool(PHONE_NUMBER_ID),
+        "template_name": WHATSAPP_TEMPLATE_NAME or "(not set - 24h window rule applies)",
+        "template_lang": WHATSAPP_TEMPLATE_LANG,
+        "active_24h_customers_count": len(RECENT_USER_CHATS),
+        "recent_delivery_statuses": LAST_WA_STATUSES[-15:],
+    }), 200
+
 @app.route("/api/send-whatsapp", methods=["POST"])
 def api_send_whatsapp():
     """Send background WhatsApp message from CRM without any browser popup."""
@@ -230,7 +301,12 @@ def api_send_whatsapp():
             f"स्थिति: *{status}*{due_line}\n\n"
             f"📍 76 कुंवरपुर, बरेली | 📞 9557777987"
         )
-    res = send_whatsapp_text(to_phone, msg)
+    tpl_params = [
+        str(payload.get("name", "ग्राहक")).strip() or "ग्राहक",
+        str(payload.get("service", "CSC सेवा")).strip() or "CSC सेवा",
+        str(payload.get("status", "कन्फर्म")).strip() or "कन्फर्म",
+    ]
+    res = send_whatsapp_smart(to_phone, msg, template_params=tpl_params)
     ok = isinstance(res, dict) and ("messages" in res)
     return jsonify({"ok": ok, "wa_result": res}), (200 if ok else 502)
 
@@ -265,7 +341,7 @@ def handle_tokens_api():
                     f"आपसे आगे प्रतीक्षा में: *{waiting_ahead}* लोग\n\n"
                     f"📍 76 कुंवरपुर, बरेली"
                 )
-                wa_result = send_whatsapp_text("91" + phone10, wa_msg)
+                wa_result = send_whatsapp_smart("91" + phone10, wa_msg, template_params=[tok.get("name", "ग्राहक"), f"टोकन {tok.get('code')} ({tok.get('service', 'CSC')})", "कन्फर्म"])
     elif action == "serve":
         code = payload.get("code", "")
         served_tok = None
@@ -287,7 +363,7 @@ def handle_tokens_api():
                     f"कृपया तुरंत काउंटर पर आएं!\n\n"
                     f"📍 76 कुंवरपुर, बरेली"
                 )
-                wa_result = send_whatsapp_text("91" + p10, call_msg)
+                wa_result = send_whatsapp_smart("91" + p10, call_msg, template_params=[served_tok.get("name", "ग्राहक"), f"टोकन {served_tok.get('code')}", "काउंटर पर आएं"])
 
             # Notify next waiting customer to get ready
             waiting_list = [x for x in st["tokens"] if x.get("status") == "waiting"]
@@ -348,6 +424,19 @@ def receive_message():
         for entry in entries:
             for change in entry.get("changes", []):
                 value = change.get("value", {})
+                for st_item in value.get("statuses", []):
+                    LAST_WA_STATUSES.append({
+                        "to": st_item.get("recipient_id"),
+                        "status": st_item.get("status"),
+                        "errors": st_item.get("errors", []),
+                        "time": datetime.datetime.now().strftime("%H:%M:%S"),
+                    })
+                    if len(LAST_WA_STATUSES) > 50:
+                        del LAST_WA_STATUSES[:-50]
+                for in_msg in value.get("messages", []):
+                    sender_num = in_msg.get("from")
+                    if sender_num:
+                        RECENT_USER_CHATS[sender_num] = datetime.datetime.now()
                 messages = value.get("messages", [])
                 contacts = value.get("contacts", [])
 
