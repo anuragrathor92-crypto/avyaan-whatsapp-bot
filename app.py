@@ -1,1 +1,485 @@
-<!DOCTYPE html><html><head><title>Google Drive - Virus scan warning</title><meta http-equiv="content-type" content="text/html; charset=utf-8"/><style nonce="r5I67kXVPZpL1r5PKg9VwA">.goog-link-button{position:relative;color:#15c;text-decoration:underline;cursor:pointer}.goog-link-button-disabled{color:#ccc;text-decoration:none;cursor:default}body{color:#222;font:normal 13px/1.4 arial,sans-serif;margin:0}.grecaptcha-badge{visibility:hidden}.uc-main{padding-top:50px;text-align:center}#uc-dl-icon{display:inline-block;margin-top:16px;padding-right:1em;vertical-align:top}#uc-text{display:inline-block;max-width:68ex;text-align:left}.uc-error-caption,.uc-warning-caption{color:#222;font-size:16px}#uc-download-link{text-decoration:none}.uc-name-size a{color:#15c;text-decoration:none}.uc-name-size a:visited{color:#61c;text-decoration:none}.uc-name-size a:active{color:#d14836;text-decoration:none}.uc-footer{color:#777;font-size:11px;padding-bottom:5ex;padding-top:5ex;text-align:center}.uc-footer a{color:#15c}.uc-footer a:visited{color:#61c}.uc-footer a:active{color:#d14836}.uc-footer-divider{color:var(--ws-sys-color-divider,#c4c7c5);width:100%}.goog-inline-block{position:relative;display:-moz-inline-box;display:inline-block}* html .goog-inline-block{display:inline}:first-child+html .goog-inline-block{display:inline}sentinel{}</style><link rel="icon" href="//ssl.gstatic.com/docs/doclist/images/drive_favicon_2026_32dp.png"/></head><body><div class="uc-main"><div id="uc-dl-icon" class="image-container"><div class="drive-sprite-aux-download-file"></div></div><div id="uc-text"><p class="uc-warning-caption">Google Drive can't scan this file for viruses.</p><p class="uc-warning-subcaption">This file is executable and may harm your computer. <p class="uc-warning-subcaption"><span class="uc-name-size"><a href="/open?id=1I14M_WojzidUJwhbC84M1R6HA7G5Yssw">app_no_popup.py</a> (22k)</span></p></p><form id="download-form" action="https://drive.usercontent.google.com/download" method="get"><input type="submit" id="uc-download-link" class="goog-inline-block jfk-button jfk-button-action" value="Download anyway"/><input type="hidden" name="id" value="1I14M_WojzidUJwhbC84M1R6HA7G5Yssw"><input type="hidden" name="export" value="download"><input type="hidden" name="confirm" value="t"><input type="hidden" name="uuid" value="59e42b4e-b710-429f-a0b0-773ba83ca386"></form></div></div><div class="uc-footer"><hr class="uc-footer-divider"></div></body></html>
+import os
+import json
+import datetime
+from collections import deque
+import requests
+import feedparser
+from flask import Flask, request, jsonify, send_from_directory, Response
+from dotenv import load_dotenv
+from sheets_helper import append_customer, is_existing_customer
+
+load_dotenv()
+
+app = Flask(__name__)
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+VERIFY_TOKEN = os.getenv("VERIFY_TOKEN", "avyaan_verify_2026")
+WHATSAPP_TOKEN = os.getenv("WHATSAPP_TOKEN", "")
+PHONE_NUMBER_ID = os.getenv("PHONE_NUMBER_ID", "1530172053516995")
+ADMIN_PHONE = os.getenv("ADMIN_PHONE", "919557777987")
+GROUP_LINK = os.getenv("GROUP_LINK", "https://chat.whatsapp.com/HV4WAXTlCslJ9dBOuUFwzn")
+YOUTUBE_LINK = os.getenv("YOUTUBE_LINK", "https://www.youtube.com/@anuragrathorofficial?sub_confirmation=1")
+FACEBOOK_LINK = os.getenv("FACEBOOK_LINK", "https://www.facebook.com/anuragrathorofficial/")
+INSTAGRAM_LINK = os.getenv("INSTAGRAM_LINK", "https://www.instagram.com/anuragrathor.official/")
+CRM_DRIVE_URL = os.getenv(
+    "CRM_DRIVE_URL",
+    "https://drive.google.com/uc?export=download&id=1crG6TU6enzpdXiczMPDVXuZeAzuWUml2",
+)
+
+GRAPH_API_URL = f"https://graph.facebook.com/v25.0/{PHONE_NUMBER_ID}/messages"
+RECENT_MEDIA_QUEUE = deque(maxlen=20)
+
+TOKEN_STATE = {"date": "", "last_num": 0, "serving_code": "", "tokens": []}
+
+
+def ensure_today_token_state():
+    today = datetime.datetime.now().strftime("%Y-%m-%d")
+    if TOKEN_STATE.get("date") != today:
+        TOKEN_STATE["date"] = today
+        TOKEN_STATE["last_num"] = 0
+        TOKEN_STATE["serving_code"] = ""
+        TOKEN_STATE["tokens"] = []
+    return TOKEN_STATE
+
+
+def issue_server_token(name: str, phone: str, service: str, source: str = "WhatsApp"):
+    st = ensure_today_token_state()
+    st["last_num"] += 1
+    num = st["last_num"]
+    code = f"AVN-{num:03d}"
+    tok = {
+        "code": code,
+        "num": num,
+        "name": name or f"ग्राहक #{num}",
+        "phone": phone[-10:] if len(phone) >= 10 else phone,
+        "service": service or "CSC सेवा",
+        "time": datetime.datetime.now().strftime("%H:%M"),
+        "status": "waiting",
+        "source": source,
+    }
+    st["tokens"].append(tok)
+    return tok, st
+
+
+def fetch_whatsapp_media(media_id: str):
+    """Download incoming WhatsApp image or PDF bytes via Meta Graph API."""
+    if not WHATSAPP_TOKEN or not media_id:
+        return None, None
+    try:
+        headers = {"Authorization": f"Bearer {WHATSAPP_TOKEN}"}
+        meta_resp = requests.get(f"https://graph.facebook.com/v25.0/{media_id}", headers=headers, timeout=10).json()
+        media_url = meta_resp.get("url")
+        mime_type = meta_resp.get("mime_type", "application/octet-stream")
+        if not media_url:
+            return None, None
+        file_resp = requests.get(media_url, headers=headers, timeout=15)
+        if file_resp.status_code == 200:
+            return file_resp.content, mime_type
+    except Exception:
+        pass
+    return None, None
+
+
+def send_whatsapp_text(to_phone: str, message_text: str) -> dict:
+    """Send a text message using Meta Official WhatsApp Cloud API."""
+    if not WHATSAPP_TOKEN or not PHONE_NUMBER_ID:
+        return {"error": "WHATSAPP_TOKEN or PHONE_NUMBER_ID not configured"}
+
+    headers = {
+        "Authorization": f"Bearer {WHATSAPP_TOKEN}",
+        "Content-Type": "application/json",
+    }
+    payload = {
+        "messaging_product": "whatsapp",
+        "to": to_phone,
+        "type": "text",
+        "text": {"preview_url": True, "body": message_text},
+    }
+    resp = requests.post(GRAPH_API_URL, headers=headers, json=payload, timeout=15)
+    return resp.json()
+
+
+@app.route("/", methods=["GET"])
+def health():
+    return jsonify({"status": "running", "service": "Avyaan Technology WhatsApp Bot"})
+
+
+@app.route("/crm", methods=["GET"])
+def crm_hub():
+    """Serve local all_in_one_csc_hub.html from repo first (always up to date), with Drive fallback."""
+    local_hub = os.path.join(BASE_DIR, "all_in_one_csc_hub.html")
+    if os.path.exists(local_hub):
+        resp = send_from_directory(BASE_DIR, "all_in_one_csc_hub.html")
+        resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
+        return resp
+
+    if CRM_DRIVE_URL:
+        try:
+            r = requests.get(CRM_DRIVE_URL, timeout=10)
+            if r.status_code == 200 and "<html" in r.text.lower():
+                return Response(
+                    r.content,
+                    status=200,
+                    mimetype="text/html",
+                    headers={"Cache-Control": "no-store, no-cache, must-revalidate"},
+                )
+        except Exception:
+            pass
+
+    resp = send_from_directory(BASE_DIR, "crm.html")
+    resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
+    return resp
+
+
+@app.route("/api/print-queue", methods=["GET"])
+def get_print_queue():
+    """Return recent incoming WhatsApp images/PDFs for 1-click Auto-Clean & Print in CRM."""
+    items = [
+        {
+            "id": m["id"],
+            "name": m["name"],
+            "phone": m["phone"],
+            "type": m["type"],
+            "filename": m["filename"],
+            "time": m["time"],
+        }
+        for m in RECENT_MEDIA_QUEUE
+    ]
+    return jsonify({"items": items}), 200
+
+
+@app.route("/api/media/<media_id>", methods=["GET"])
+def serve_queue_media(media_id):
+    """Serve buffered WhatsApp image/PDF bytes to the CRM print enhancer."""
+    for m in RECENT_MEDIA_QUEUE:
+        if m["id"] == media_id:
+            return Response(m["data"], status=200, mimetype=m["mime"])
+    return jsonify({"error": "Not found"}), 404
+
+
+@app.route("/follow", methods=["GET"])
+def social_follow_hub():
+    """Premium 4-button Social Follow & Group Join page for customers."""
+    return f"""<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AVYAAN TECHNOLOGY — जुड़ें व फॉलो करें</title>
+<style>
+body{{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0f172a,#1e1b4b);font-family:system-ui,sans-serif;padding:16px;color:#fff}}
+.card{{max-width:400px;width:100%;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);border-radius:24px;padding:28px 22px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,0.4)}}
+h1{{margin:0 0 6px;font-size:22px;letter-spacing:0.5px}}
+p{{margin:0 0 22px;font-size:13px;color:#cbd5e1}}
+.btn{{display:block;text-decoration:none;color:#fff;font-weight:700;font-size:15px;padding:14px 18px;border-radius:14px;margin-bottom:12px;transition:transform .15s}}
+.btn:active{{transform:scale(0.98)}}
+.wa{{background:#16a34a}}.yt{{background:#dc2626}}.fb{{background:#2563eb}}.ig{{background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)}}
+.foot{{margin-top:14px;font-size:12px;color:#94a3b8}}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>AVYAAN TECHNOLOGY</h1>
+<p>सरकारी योजनाओं, भर्तियों व CSC अपडेट के लिए चारों से जुड़ें:</p>
+<a class="btn wa" href="{GROUP_LINK}" target="_blank">🟢 WhatsApp ग्रुप जॉइन करें</a>
+<a class="btn yt" href="{YOUTUBE_LINK}" target="_blank">🔴 YouTube Subscribe करें</a>
+<a class="btn fb" href="{FACEBOOK_LINK}" target="_blank">🔵 Facebook Follow करें</a>
+<a class="btn ig" href="{INSTAGRAM_LINK}" target="_blank">🟣 Instagram Follow करें</a>
+<div class="foot">📍 76 कुंवरपुर, बरेली | 📞 9557777987</div>
+</div>
+</body></html>""", 200
+
+
+@app.route("/privacy", methods=["GET"])
+def privacy_policy():
+    """Privacy Policy page for Meta App Publishing."""
+    return (
+        "<html><head><meta charset='utf-8'><title>Avyaan Technology - Privacy Policy</title></head>"
+        "<body style='font-family:sans-serif;max-width:720px;margin:40px auto;line-height:1.6'>"
+        "<h1>Avyaan Technology — Privacy Policy</h1>"
+        "<p>Avyaan Technology collects customer contact details (name, phone number, address, and service inquiry) "
+        "solely to respond to WhatsApp inquiries, share requested government scheme/job updates, and provide CSC services.</p>"
+        "<p>We do not sell or share customer data with third parties. For data deletion requests, contact +91 9557777987.</p>"
+        "</body></html>"
+    ), 200
+
+
+
+@app.route("/api/send-whatsapp", methods=["POST"])
+def api_send_whatsapp():
+    """Send background WhatsApp message from CRM without any browser popup."""
+    payload = request.get_json(silent=True) or {}
+    raw_phone = "".join(ch for ch in str(payload.get("phone", "")) if ch.isdigit())
+    if len(raw_phone) == 10:
+        to_phone = "91" + raw_phone
+    elif len(raw_phone) == 12 and raw_phone.startswith("91"):
+        to_phone = raw_phone
+    else:
+        return jsonify({"ok": False, "error": "Invalid 10-digit phone"}), 400
+    msg = str(payload.get("message", "")).strip()
+    if not msg:
+        name = str(payload.get("name", "ग्राहक")).strip() or "ग्राहक"
+        service = str(payload.get("service", "CSC सेवा")).strip() or "CSC सेवा"
+        status = str(payload.get("status", "Pending")).strip() or "Pending"
+        due = payload.get("due", 0)
+        due_line = f"\nबकाया राशि: ₹{due}" if str(due).isdigit() and int(due) > 0 else ""
+        msg = (
+            f"✅ *AVYAAN TECHNOLOGY — रजिस्ट्रेशन कन्फर्म*\n\n"
+            f"नमस्ते {name} जी! 🙏\n"
+            f"आपका विवरण हमारे सिस्टम में दर्ज हो गया है:\n"
+            f"सेवा: *{service}*\n"
+            f"स्थिति: *{status}*{due_line}\n\n"
+            f"📍 76 कुंवरपुर, बरेली | 📞 9557777987"
+        )
+    res = send_whatsapp_text(to_phone, msg)
+    ok = isinstance(res, dict) and ("messages" in res)
+    return jsonify({"ok": ok, "wa_result": res}), (200 if ok else 502)
+
+@app.route("/api/tokens", methods=["GET", "POST"])
+def handle_tokens_api():
+    st = ensure_today_token_state()
+    if request.method == "GET":
+        return jsonify(st), 200
+    payload = request.get_json(silent=True) or {}
+    action = payload.get("action", "")
+    wa_result = None
+
+    if action == "reset":
+        st["last_num"] = 0
+        st["serving_code"] = ""
+        st["tokens"] = []
+    elif action == "add" and isinstance(payload.get("token"), dict):
+        tok = payload["token"]
+        if not any(t.get("code") == tok.get("code") for t in st["tokens"]):
+            st["tokens"].append(tok)
+            st["last_num"] = max(st["last_num"], int(tok.get("num", 0) or 0))
+            phone10 = str(tok.get("phone", "")).strip()
+            if payload.get("send_whatsapp", True) and len(phone10) == 10:
+                cur_srv = st.get("serving_code") or "जल्द शुरू"
+                waiting_ahead = sum(1 for x in st["tokens"] if x.get("status") == "waiting" and x.get("num", 0) < int(tok.get("num", 0) or 0))
+                wa_msg = (
+                    f"🎫 *AVYAAN TECHNOLOGY — टोकन / अपॉइंटमेंट कन्फर्म*\n\n"
+                    f"नमस्ते {tok.get('name', 'ग्राहक')} जी! 🙏\n"
+                    f"आपका टोकन नंबर: *{tok.get('code')}*\n"
+                    f"सेवा: {tok.get('service', 'CSC सेवा')}\n"
+                    f"अभी चल रहा टोकन: *{cur_srv}*\n"
+                    f"आपसे आगे प्रतीक्षा में: *{waiting_ahead}* लोग\n\n"
+                    f"📍 76 कुंवरपुर, बरेली"
+                )
+                wa_result = send_whatsapp_text("91" + phone10, wa_msg)
+    elif action == "serve":
+        code = payload.get("code", "")
+        served_tok = None
+        for t in st["tokens"]:
+            if t.get("status") == "serving" and t.get("code") != code:
+                t["status"] = "done"
+            if t.get("code") == code:
+                t["status"] = "serving"
+                served_tok = t
+        st["serving_code"] = code
+
+        if payload.get("send_whatsapp", True) and served_tok:
+            p10 = str(served_tok.get("phone", "")).strip()
+            if len(p10) == 10:
+                call_msg = (
+                    f"🔔 *आपका नंबर आ गया है! — AVYAAN TECHNOLOGY*\n\n"
+                    f"नमस्ते {served_tok.get('name', 'ग्राहक')} जी! 🙏\n"
+                    f"आपका टोकन नंबर *{served_tok.get('code')}* अभी काउंटर पर बुलाया जा रहा है।\n"
+                    f"कृपया तुरंत काउंटर पर आएं!\n\n"
+                    f"📍 76 कुंवरपुर, बरेली"
+                )
+                wa_result = send_whatsapp_text("91" + p10, call_msg)
+
+            # Notify next waiting customer to get ready
+            waiting_list = [x for x in st["tokens"] if x.get("status") == "waiting"]
+            if waiting_list:
+                nxt = waiting_list[0]
+                np10 = str(nxt.get("phone", "")).strip()
+                if len(np10) == 10:
+                    nxt_msg = (
+                        f"⏳ *तैयार रहें — अगला नंबर आपका है!*\n\n"
+                        f"नमस्ते {nxt.get('name', 'ग्राहक')} जी,\n"
+                        f"अभी टोकन *{code}* चल रहा है। इसके तुरंत बाद आपका टोकन *{nxt.get('code')}* बुलाया जाएगा।\n\n"
+                        f"📍 AVYAAN TECHNOLOGY, 76 कुंवरपुर, बरेली"
+                    )
+                    send_whatsapp_text("91" + np10, nxt_msg)
+    elif action == "status":
+        code = payload.get("code", "")
+        new_status = payload.get("status", "done")
+        target_tok = None
+        for t in st["tokens"]:
+            if t.get("code") == code:
+                t["status"] = new_status
+                target_tok = t
+        if st.get("serving_code") == code and new_status != "serving":
+            st["serving_code"] = ""
+        if payload.get("send_whatsapp", True) and new_status == "done" and target_tok:
+            p10 = str(target_tok.get("phone", "")).strip()
+            if len(p10) == 10:
+                done_msg = (
+                    f"✅ *काम पूरा हुआ — AVYAAN TECHNOLOGY*\n\n"
+                    f"धन्यवाद {target_tok.get('name', 'ग्राहक')} जी! 🙏\n"
+                    f"आपका टोकन *{code}* ({target_tok.get('service', 'CSC सेवा')}) पूरा हो गया है।\n"
+                    f"दोबारा सेवा का अवसर देने के लिए धन्यवाद!"
+                )
+                wa_result = send_whatsapp_text("91" + p10, done_msg)
+
+    return jsonify({"status": "ok", "state": st, "wa_result": wa_result}), 200
+
+
+@app.route("/webhook", methods=["GET"])
+def verify_webhook():
+    """Meta Cloud API Webhook Verification."""
+    mode = request.args.get("hub.mode")
+    token = request.args.get("hub.verify_token")
+    challenge = request.args.get("hub.challenge")
+
+    if mode == "subscribe" and token == VERIFY_TOKEN:
+        return challenge, 200
+    return "Verification failed", 403
+
+
+@app.route("/webhook", methods=["POST"])
+def receive_message():
+    """Handle incoming WhatsApp messages, media print queue, auto-reply, and log to Google Sheet."""
+    data = request.get_json(silent=True) or {}
+
+    try:
+        entries = data.get("entry", [])
+        for entry in entries:
+            for change in entry.get("changes", []):
+                value = change.get("value", {})
+                messages = value.get("messages", [])
+                contacts = value.get("contacts", [])
+
+                if not messages:
+                    continue
+
+                contact_name = (
+                    contacts[0].get("profile", {}).get("name", "Customer")
+                    if contacts
+                    else "Customer"
+                )
+
+                for msg in messages:
+                    from_phone = msg.get("from", "")
+                    msg_type = msg.get("type", "")
+                    text_body = (
+                        msg.get("text", {}).get("body", "").strip()
+                        if msg_type == "text"
+                        else f"[{msg_type}]"
+                    )
+
+                    # Capture incoming image or PDF into CRM Print Queue
+                    if msg_type in ("image", "document"):
+                        media_obj = msg.get(msg_type, {})
+                        media_id = media_obj.get("id", "")
+                        filename = media_obj.get("filename") or f"{msg_type}_{media_id[-6:]}"
+                        raw_bytes, mime = fetch_whatsapp_media(media_id)
+                        if raw_bytes:
+                            RECENT_MEDIA_QUEUE.appendleft({
+                                "id": media_id,
+                                "name": contact_name,
+                                "phone": from_phone,
+                                "type": msg_type,
+                                "filename": filename,
+                                "time": datetime.datetime.now().strftime("%H:%M"),
+                                "data": raw_bytes,
+                                "mime": mime,
+                            })
+
+                    today_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+
+                    if not is_existing_customer(from_phone):
+                        welcome_msg = (
+                            f"नमस्ते {contact_name} जी! 🙏\n"
+                            f"*AVYAAN TECHNOLOGY* में आपका स्वागत है।\n\n"
+                            f"सरकारी योजनाओं व भर्तियों के रोज़ाना अपडेट के लिए अभी जुड़ें और फॉलो करें:\n"
+                            f"🟢 *WhatsApp ग्रुप:* {GROUP_LINK}\n"
+                            f"🔴 *YouTube (Subscribe):* {YOUTUBE_LINK}\n"
+                            f"🔵 *Facebook (Follow):* {FACEBOOK_LINK}\n"
+                            f"🟣 *Instagram (Follow):* {INSTAGRAM_LINK}\n\n"
+                            f"कृपया अपना *नाम, पता और काम* लिखकर भेजें।\n"
+                            f"👉 सभी 4 बटन एक साथ खोलें: https://avyaan-whatsapp-bot.onrender.com/follow\n"
+                            f"📞 कॉल: *9557777987*"
+                        )
+                        send_whatsapp_text(from_phone, welcome_msg)
+                        append_customer(
+                            date_str=today_str,
+                            name=contact_name,
+                            phone=from_phone,
+                            address="",
+                            service=text_body[:200],
+                            category="New Customer",
+                            status="Welcomed",
+                        )
+                    else:
+                        append_customer(
+                            date_str=today_str,
+                            name=contact_name,
+                            phone=from_phone,
+                            address="",
+                            service=text_body[:200],
+                            category="Returning Customer",
+                            status="Message Received",
+                        )
+
+        return jsonify({"status": "ok"}), 200
+    except Exception as exc:
+        return jsonify({"status": "error", "detail": str(exc)}), 500
+
+
+@app.route("/run-daily-bot", methods=["GET", "POST"])
+def run_daily_yojana_bot():
+    """Fetch latest govt schemes/jobs RSS updates and send a ready-to-forward digest to Admin."""
+    feeds = [
+        "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3",
+    ]
+    items = []
+    for url in feeds:
+        parsed = feedparser.parse(url)
+        for entry in parsed.entries[:5]:
+            title = entry.get("title", "").strip()
+            link = entry.get("link", "").strip()
+            if title:
+                items.append(f"• {title}\n  लिंक: {link}")
+
+    if not items:
+        items.append("• आज कोई नया RSS अपडेट नहीं मिला।")
+
+    today_date = datetime.datetime.now().strftime("%d-%m-%Y")
+    digest = (
+        f"📢 *Avyaan Technology — दैनिक अपडेट ({today_date})*\n\n"
+        + "\n\n".join(items)
+        + "\n\n📄 *आवश्यक सामान्य दस्तावेज़:* आधार कार्ड, मोबाइल नंबर, पासपोर्ट फोटो, बैंक पासबुक (योजनानुसार)।"
+        + f"\n\n👉 हमारे ग्रुप से जुड़ें: {GROUP_LINK}"
+    )
+
+    result = send_whatsapp_text(ADMIN_PHONE, digest)
+    return jsonify({"status": "sent_to_admin", "api_response": result}), 200
+
+
+@app.route("/run-festival-bot", methods=["GET", "POST"])
+def run_festival_bot():
+    """Check today's date against festivals.json and send greeting to Admin for 1-click forward."""
+    today_mmdd = datetime.datetime.now().strftime("%m-%d")
+    festivals_path = os.path.join(BASE_DIR, "festivals.json")
+
+    with open(festivals_path, "r", encoding="utf-8") as f:
+        festivals = json.load(f)
+
+    if today_mmdd in festivals:
+        fest = festivals[today_mmdd]
+        msg = (
+            f"🎉 *{fest['name']} की हार्दिक शुभकामनाएँ!*\n\n"
+            f"{fest['message']}\n\n"
+            f"— *Avyaan Technology*"
+        )
+        result = send_whatsapp_text(ADMIN_PHONE, msg)
+        return jsonify({"status": "festival_sent", "festival": fest["name"], "api_response": result}), 200
+
+    return jsonify({"status": "no_festival_today", "date": today_mmdd}), 200
+
+
+if __name__ == "__main__":
+    port = int(os.getenv("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
