@@ -2385,6 +2385,346 @@
             window.open(`https://wa.me/91${p}`, "_blank");
         }
 
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        // ==================== TOKEN SYSTEM (AVYAAN CSC HUB) ====================
+        const TOKEN_STORAGE_KEY = "avyaan_csc_tokens_v1";
+
+        function getTodayIsoDate() {
+            const d = new Date();
+            const off = d.getTimezoneOffset() * 60000;
+            return new Date(d.getTime() - off).toISOString().slice(0, 10);
+        }
+
+        function loadTokenState() {
+            const today = getTodayIsoDate();
+            try {
+                const raw = localStorage.getItem(TOKEN_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.date === today && Array.isArray(parsed.tokens)) {
+                        return parsed;
+                    }
+                }
+            } catch (e) {}
+            const fresh = { date: today, lastNum: 0, servingCode: "", tokens: [] };
+            saveTokenState(fresh);
+            return fresh;
+        }
+
+        function saveTokenState(st) {
+            try {
+                localStorage.setItem(TOKEN_STORAGE_KEY, JSON.stringify(st));
+            } catch (e) {}
+        }
+
+        function formatTokenCode(num) {
+            return "AVN-" + String(num).padStart(3, "0");
+        }
+
+        function speakHindiToken(msg) {
+            try {
+                if (!("speechSynthesis" in window)) return;
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(msg);
+                u.lang = "hi-IN";
+                u.rate = 0.95;
+                window.speechSynthesis.speak(u);
+            } catch (e) {}
+        }
+
+        function voiceFillTokenName() {
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRec) { showToast("इस ब्राउज़र में वॉइस इनपुट उपलब्ध नहीं है", "warning"); return; }
+            const rec = new SpeechRec();
+            rec.lang = "hi-IN";
+            rec.onresult = (ev) => {
+                const txt = ev.results[0][0].transcript || "";
+                document.getElementById("tokCustName").value = txt;
+            };
+            rec.start();
+            showToast("बोलिए, ग्राहक का नाम सुना जा रहा है...", "info");
+        }
+
+        function issueNewToken(shouldPrint) {
+            const st = loadTokenState();
+            st.lastNum += 1;
+            const code = formatTokenCode(st.lastNum);
+            const rawName = (document.getElementById("tokCustName").value || "").trim();
+            const name = rawName || ("ग्राहक #" + st.lastNum);
+            const phone = cleanPhone10(document.getElementById("tokCustPhone").value);
+            const service = document.getElementById("tokService").value || "CSC सेवा";
+            const nowTime = new Date().toLocaleTimeString("hi-IN", { hour: "2-digit", minute: "2-digit" });
+
+            const tok = {
+                code: code,
+                num: st.lastNum,
+                name: name,
+                phone: phone,
+                service: service,
+                time: nowTime,
+                status: "waiting",
+                source: "CRM"
+            };
+            st.tokens.push(tok);
+            saveTokenState(st);
+
+            document.getElementById("tokCustName").value = "";
+            document.getElementById("tokCustPhone").value = "";
+            renderTokenBoard();
+            showToast("नया टोकन कटा: " + code + " (" + name + ")", "success");
+
+            fetch("/api/tokens", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "add", token: tok, date: st.date })
+            }).catch(() => {});
+
+            if (shouldPrint) {
+                printTokenSlip(code);
+            }
+        }
+
+        function callToken(code) {
+            const st = loadTokenState();
+            st.tokens.forEach(t => {
+                if (t.status === "serving" && t.code !== code) t.status = "done";
+                if (t.code === code) t.status = "serving";
+            });
+            st.servingCode = code;
+            saveTokenState(st);
+            renderTokenBoard();
+
+            const target = st.tokens.find(t => t.code === code);
+            if (target) {
+                speakHindiToken(`टोकन नंबर ${target.num}, ${target.name}, कृपया काउंटर पर आएं।`);
+                showToast("काउंटर पर बुलाया गया: " + code, "info");
+            }
+            fetch("/api/tokens", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "serve", code: code, date: st.date })
+            }).catch(() => {});
+        }
+
+        function callNextToken() {
+            const st = loadTokenState();
+            const nextTok = st.tokens.find(t => t.status === "waiting");
+            if (!nextTok) {
+                showToast("प्रतीक्षा में कोई टोकन नहीं है!", "warning");
+                return;
+            }
+            callToken(nextTok.code);
+        }
+
+        function announceCurrentToken() {
+            const st = loadTokenState();
+            const cur = st.tokens.find(t => t.status === "serving");
+            if (!cur) {
+                showToast("अभी कोई टोकन काउंटर पर सक्रिय नहीं है", "warning");
+                return;
+            }
+            speakHindiToken(`टोकन नंबर ${cur.num}, ${cur.name}, कृपया काउंटर पर आएं।`);
+        }
+
+        function updateTokenStatus(code, newStatus) {
+            const st = loadTokenState();
+            const t = st.tokens.find(x => x.code === code);
+            if (!t) return;
+            t.status = newStatus;
+            if (st.servingCode === code && newStatus !== "serving") st.servingCode = "";
+            saveTokenState(st);
+            renderTokenBoard();
+            fetch("/api/tokens", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "status", code: code, status: newStatus, date: st.date })
+            }).catch(() => {});
+        }
+
+        function deleteToken(code) {
+            const st = loadTokenState();
+            st.tokens = st.tokens.filter(x => x.code !== code);
+            if (st.servingCode === code) st.servingCode = "";
+            saveTokenState(st);
+            renderTokenBoard();
+        }
+
+        function resetDailyTokens() {
+            if (!confirm("क्या आप आज के सभी टोकन रीसेट करके 001 से शुरू करना चाहते हैं?")) return;
+            const fresh = { date: getTodayIsoDate(), lastNum: 0, servingCode: "", tokens: [] };
+            saveTokenState(fresh);
+            renderTokenBoard();
+            fetch("/api/tokens", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "reset", date: fresh.date })
+            }).catch(() => {});
+            showToast("टोकन काउंटर रीसेट हो गया (AVN-001 से शुरू)", "success");
+        }
+
+        function shareTokenWhatsApp(code) {
+            const st = loadTokenState();
+            const t = st.tokens.find(x => x.code === code);
+            if (!t) return;
+            const waitingAhead = st.tokens.filter(x => x.status === "waiting" && x.num < t.num).length;
+            const cur = st.tokens.find(x => x.status === "serving");
+            const msg = `🎫 *AVYAAN TECHNOLOGY (CSC Hub)*\n\nनमस्ते ${t.name} जी,\nआपका टोकन नंबर: *${t.code}*\nसेवा: ${t.service}\nअभी चल रहा टोकन: ${cur ? cur.code : "जल्द शुरू"}\nआपसे आगे प्रतीक्षा में: ${waitingAhead} लोग\n\n📍 76 कुंवरपुर, बरेली`;
+            const url = t.phone && t.phone.length === 10
+                ? `https://wa.me/91${t.phone}?text=${encodeURIComponent(msg)}`
+                : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            window.open(url, "_blank");
+        }
+
+        function printTokenSlip(code) {
+            const st = loadTokenState();
+            const t = st.tokens.find(x => x.code === code);
+            if (!t) return;
+            const w = window.open("", "_blank", "width=360,height=520");
+            w.document.write(`
+                <html><head><title>टोकन ${t.code}</title>
+                <style>
+                    body { font-family: Arial, sans-serif; text-align: center; padding: 14px; max-width: 280px; margin: auto; }
+                    .box { border: 2px dashed #111; padding: 14px; border-radius: 10px; }
+                    h2 { margin: 0; font-size: 16px; }
+                    .sub { font-size: 11px; color: #444; margin-bottom: 10px; }
+                    .tok { font-size: 42px; font-weight: 900; margin: 10px 0; letter-spacing: 1px; }
+                    .meta { font-size: 13px; margin: 4px 0; }
+                    .foot { font-size: 10px; color: #555; margin-top: 12px; border-top: 1px solid #ddd; padding-top: 6px; }
+                </style></head><body>
+                <div class="box">
+                    <h2>AVYAAN TECHNOLOGY</h2>
+                    <div class="sub">76 कुंवरपुर, बरेली • जन सेवा केंद्र</div>
+                    <div style="font-size:12px;font-weight:bold;">आपका टोकन नंबर</div>
+                    <div class="tok">${t.code}</div>
+                    <div class="meta"><strong>नाम:</strong> ${t.name}</div>
+                    <div class="meta"><strong>सेवा:</strong> ${t.service}</div>
+                    <div class="meta"><strong>समय:</strong> ${t.time} (${st.date})</div>
+                    <div class="foot">कृपया नंबर आने पर काउंटर पर आएं। धन्यवाद!</div>
+                </div>
+                <script>window.onload = function(){ window.print(); setTimeout(()=>window.close(), 400); };<\/script>
+                </body></html>
+            `);
+            w.document.close();
+        }
+
+        function openTokenTvMode() {
+            document.getElementById("tokenTvModal").classList.remove("hidden");
+            renderTokenBoard();
+        }
+
+        function closeTokenTvMode() {
+            document.getElementById("tokenTvModal").classList.add("hidden");
+        }
+
+        async function syncTokensFromServer(manual) {
+            try {
+                const res = await fetch("/api/tokens");
+                if (!res.ok) return;
+                const srv = await res.json();
+                if (!srv || !Array.isArray(srv.tokens)) return;
+                const local = loadTokenState();
+                const map = new Map();
+                local.tokens.forEach(t => map.set(t.code, t));
+                srv.tokens.forEach(t => {
+                    if (!map.has(t.code)) map.set(t.code, t);
+                });
+                const merged = Array.from(map.values()).sort((a, b) => a.num - b.num);
+                const maxNum = merged.reduce((m, x) => Math.max(m, x.num || 0), local.lastNum);
+                const updated = { date: local.date, lastNum: maxNum, servingCode: local.servingCode, tokens: merged };
+                saveTokenState(updated);
+                renderTokenBoard();
+                if (manual) showToast("टोकन कतार सिंक हो गई", "success");
+            } catch (e) {
+                if (manual) showToast("लोकल टोकन कतार सक्रिय है", "info");
+            }
+        }
+
+        function renderTokenBoard() {
+            const st = loadTokenState();
+            const dateEl = document.getElementById("tokTodayDate");
+            if (!dateEl) return;
+            dateEl.textContent = st.date;
+
+            const cur = st.tokens.find(t => t.status === "serving");
+            const waiting = st.tokens.filter(t => t.status === "waiting");
+            const done = st.tokens.filter(t => t.status === "done");
+
+            document.getElementById("tokNowServing").textContent = cur ? cur.code : "---";
+            document.getElementById("tokNowName").textContent = cur ? `${cur.name} • ${cur.service}` : "कोई टोकन सक्रिय नहीं";
+            document.getElementById("tokWaitingCount").textContent = waiting.length;
+            document.getElementById("tokNextUp").textContent = waiting.length ? `अगला टोकन: ${waiting[0].code} (${waiting[0].name})` : "अगला टोकन: ---";
+            document.getElementById("tokTotalCount").textContent = st.tokens.length;
+            document.getElementById("tokDoneCount").textContent = `पूर्ण: ${done.length}`;
+
+            const tvNow = document.getElementById("tvNowServing");
+            if (tvNow) {
+                tvNow.textContent = cur ? cur.code : "---";
+                document.getElementById("tvNowName").textContent = cur ? cur.name : "कृपया प्रतीक्षा करें";
+                document.getElementById("tvNowService").textContent = cur ? cur.service : "";
+                const tvUp = document.getElementById("tvUpcomingList");
+                tvUp.innerHTML = waiting.slice(0, 5).map((t, i) => `
+                    <div class="flex items-center justify-between bg-slate-800/80 px-5 py-3 rounded-2xl border border-slate-700">
+                        <span class="text-amber-300 font-black">${t.code}</span>
+                        <span class="text-white truncate mx-3">${escapeHtml(t.name)}</span>
+                        <span class="text-xs text-slate-400">${i === 0 ? "अगला" : "#" + (i + 1)}</span>
+                    </div>
+                `).join("") || '<div class="text-slate-500 text-base">कतार खाली है</div>';
+            }
+
+            const filter = (document.getElementById("tokFilter") || {}).value || "active";
+            const list = st.tokens.filter(t => {
+                if (filter === "active") return t.status === "waiting" || t.status === "serving";
+                if (filter === "done") return t.status === "done" || t.status === "skipped";
+                return true;
+            });
+
+            const container = document.getElementById("tokenQueueList");
+            if (!list.length) {
+                container.innerHTML = '<div class="text-center py-10 text-slate-400 text-sm">अभी इस सूची में कोई टोकन नहीं है। बाईं ओर से नया टोकन काटें!</div>';
+                return;
+            }
+
+            container.innerHTML = list.map(t => {
+                const badge = t.status === "serving"
+                    ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-700">काउंटर पर</span>'
+                    : t.status === "done"
+                    ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">पूर्ण</span>'
+                    : t.status === "skipped"
+                    ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-600">छूटा</span>'
+                    : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">प्रतीक्षा में</span>';
+
+                return `
+                <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl border ${t.status === "serving" ? "border-emerald-400 bg-emerald-50/40" : "border-slate-200 bg-slate-50/40"}">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="px-3 py-2 rounded-xl bg-slate-900 text-amber-300 font-black text-sm tracking-wide">${t.code}</div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="font-extrabold text-sm text-slate-800 truncate">${escapeHtml(t.name)}</span>
+                                ${badge}
+                            </div>
+                            <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(t.service)} • ${t.time}${t.phone ? " • " + t.phone : ""}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="callToken('${t.code}')" title="बोलकर बुलाएँ" class="px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold"><i class="fa-solid fa-volume-high"></i></button>
+                        <button onclick="updateTokenStatus('${t.code}','done')" title="पूर्ण" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold"><i class="fa-solid fa-check"></i></button>
+                        <button onclick="shareTokenWhatsApp('${t.code}')" title="WhatsApp पर भेजें" class="px-2.5 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-xs font-bold"><i class="fa-brands fa-whatsapp"></i></button>
+                        <button onclick="printTokenSlip('${t.code}')" title="प्रिंट पर्ची" class="px-2.5 py-1.5 bg-slate-700 hover:bg-slate-800 text-white rounded-lg text-xs font-bold"><i class="fa-solid fa-print"></i></button>
+                        <button onclick="deleteToken('${t.code}')" title="हटाएँ" class="px-2.5 py-1.5 bg-rose-100 hover:bg-rose-200 text-rose-700 rounded-lg text-xs font-bold"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>`;
+            }).join("");
+        }
+
         window.onload = function () {
             initAppIconAndManifest();
             loadLocalCache();
