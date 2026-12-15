@@ -607,23 +607,42 @@ def api_upi_webhook():
     if request.method == "GET":
         latest = UPI_PAYMENT_EVENTS[-1] if UPI_PAYMENT_EVENTS else None
         return jsonify({"ok": True, "latest": latest, "count": len(UPI_PAYMENT_EVENTS)}), 200
-    payload = request.get_json(silent=True) or {}
-    raw_text = str(payload.get("text") or payload.get("message") or "").strip()
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        payload = request.form.to_dict() if request.form else {}
+    raw_text = str(
+        payload.get("text")
+        or payload.get("message")
+        or payload.get("body")
+        or payload.get("sms")
+        or payload.get("content")
+        or payload.get("msg")
+        or ""
+    ).strip()
+    if raw_text and re.search(r"\b(?:debited|withdrawn|spent|sent\s+to)\b", raw_text, re.I) and not re.search(r"\b(?:credited|received)\b", raw_text, re.I):
+        return jsonify({"ok": True, "ignored": "debit_sms"}), 200
     amt = payload.get("amount")
     if amt is None and raw_text:
-        m = re.search(r"(?:rs\.?|inr|₹)\s*([0-9]+(?:\.[0-9]{1,2})?)", raw_text, re.I)
+        m = re.search(r"(?:rs\.?|inr|₹)\s*([0-9,]+(?:\.[0-9]{1,2})?)", raw_text, re.I)
+        if not m:
+            m = re.search(r"(?:credited\s+(?:by|with|for)|received)\s+(?:rs\.?|inr|₹)?\s*([0-9,]+(?:\.[0-9]{1,2})?)", raw_text, re.I)
         if m:
-            amt = m.group(1)
+            amt = m.group(1).replace(",", "")
     try:
-        amt_val = float(amt) if amt is not None else 0.0
+        amt_val = float(str(amt).replace(",", "")) if amt is not None else 0.0
     except Exception:
         amt_val = 0.0
     if amt_val <= 0:
         return jsonify({"ok": False, "error": "Amount not found"}), 400
+    payer = str(payload.get("payer", "")).strip()
+    if not payer and raw_text:
+        pm = re.search(r"(?:from|trf\s+from)\s+([A-Za-z0-9 ._@-]{2,35})", raw_text, re.I)
+        if pm:
+            payer = pm.group(1).strip()
     ev = {
         "id": f"upi_{int(datetime.datetime.now().timestamp() * 1000)}",
         "amount": int(amt_val) if amt_val.is_integer() else round(amt_val, 2),
-        "payer": str(payload.get("payer", "")).strip(),
+        "payer": payer,
         "time": datetime.datetime.now().strftime("%H:%M:%S"),
     }
     UPI_PAYMENT_EVENTS.append(ev)

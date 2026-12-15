@@ -208,6 +208,27 @@
                     <button onclick="sendQuickUpiWhatsApp()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold flex items-center justify-center gap-2">
                         <i class="fa-brands fa-whatsapp text-base"></i><span>WhatsApp पर SBI पेमेंट लिंक भेजें</span>
                     </button>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="confirmQrPaymentSound()" class="py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-volume-high"></i><span>पेमेंट प्राप्त (+हिसाब)</span>
+                        </button>
+                        <button type="button" onclick="testLiveUpiWebhook()" class="py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-bolt"></i><span>₹100 टेस्ट साउंडबॉक्स</span>
+                        </button>
+                    </div>
+                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-emerald-900">🔊 लाइव UPI साउंडबॉक्स</span>
+                            <span id="upiSoundboxStatus" class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">🟢 चालू (ऑटो-ऐड)</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input type="text" readonly value="https://avyaan-whatsapp-bot.onrender.com/api/upi-webhook" id="upiWebhookUrlBox" class="flex-1 px-2 py-1 rounded-lg border border-emerald-300 bg-white text-[10px] font-mono text-slate-700">
+                            <button type="button" onclick="copyUpiWebhookUrl()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[10px] font-bold">कॉपी</button>
+                        </div>
+                        <div id="liveUpiFeedList" class="text-[11px] text-slate-700 space-y-1 max-h-28 overflow-y-auto">
+                            <div class="text-slate-500 italic">पेमेंट आते ही यहाँ दिखेगा और आवाज़ आएगी...</div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -2993,27 +3014,90 @@
             showToast(`🔊 पेमेंट प्राप्त हुआ: ₹${amtNum > 0 ? amtNum : ""}`, "success");
         }
 
+        function recordQrIncome(amt, label) {
+            const val = Number(amt || 0);
+            if (val <= 0) return;
+            try {
+                if (typeof addWalkInSale === "function") {
+                    addWalkInSale(label || "SBI QR पेमेंट", val, "upi");
+                }
+            } catch (e) {}
+        }
+
         function confirmQrPaymentSound() {
             const amt = Number(document.getElementById("quickQrAmount")?.value || 0);
             playPaymentReceivedSound(amt > 0 ? amt : 0, "");
+            if (amt > 0) recordQrIncome(amt, "SBI QR पेमेंट");
         }
 
+        let _upiSoundboxInitialized = false;
         let _lastUpiEventId = "";
+        let _liveUpiFeed = [];
+
+        function renderLiveUpiFeed() {
+            const box = document.getElementById("liveUpiFeedList");
+            if (!box) return;
+            if (!_liveUpiFeed.length) {
+                box.innerHTML = '<div class="text-slate-500 italic">पेमेंट आते ही यहाँ दिखेगा और आवाज़ आएगी...</div>';
+                return;
+            }
+            box.innerHTML = _liveUpiFeed.slice(0, 8).map(ev =>
+                `<div class="flex items-center justify-between bg-white px-2 py-1 rounded-lg border border-emerald-100"><span class="font-extrabold text-emerald-700">₹${ev.amount}</span><span class="truncate mx-2 text-slate-600">${ev.payer || "UPI QR"}</span><span class="text-[10px] text-slate-400">${ev.time || ""}</span></div>`
+            ).join("");
+        }
+
+        function copyUpiWebhookUrl() {
+            const url = "https://avyaan-whatsapp-bot.onrender.com/api/upi-webhook";
+            navigator.clipboard?.writeText(url).then(() => showToast("Webhook URL कॉपी हो गया!", "success")).catch(() => showToast(url, "info"));
+        }
+
+        async function testLiveUpiWebhook() {
+            try {
+                const r = await fetch("/api/upi-webhook", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ text: "Dear UPI user A/C X1234 credited by 100.00 trf from TEST CUSTOMER" })
+                });
+                const d = await r.json();
+                if (d && d.ok && d.event) {
+                    _upiSoundboxInitialized = true;
+                    _lastUpiEventId = d.event.id;
+                    playPaymentReceivedSound(d.event.amount, d.event.payer);
+                    recordQrIncome(d.event.amount, "QR टेस्ट: " + (d.event.payer || "UPI"));
+                    _liveUpiFeed.unshift(d.event);
+                    renderLiveUpiFeed();
+                }
+            } catch (e) {
+                playPaymentReceivedSound(100, "टेस्ट ग्राहक");
+                recordQrIncome(100, "QR टेस्ट पेमेंट");
+            }
+        }
+
         async function pollUpiSoundbox() {
             try {
                 const r = await fetch("/api/upi-webhook");
                 const d = await r.json();
-                if (d && d.ok && d.latest && d.latest.id) {
-                    if (!_lastUpiEventId) {
-                        _lastUpiEventId = d.latest.id;
-                    } else if (d.latest.id !== _lastUpiEventId) {
-                        _lastUpiEventId = d.latest.id;
-                        playPaymentReceivedSound(d.latest.amount, d.latest.payer);
+                if (d && d.ok) {
+                    const latest = d.latest;
+                    if (!_upiSoundboxInitialized) {
+                        _upiSoundboxInitialized = true;
+                        if (latest && latest.id) {
+                            _lastUpiEventId = latest.id;
+                            _liveUpiFeed.unshift(latest);
+                            renderLiveUpiFeed();
+                        }
+                    } else if (latest && latest.id && latest.id !== _lastUpiEventId) {
+                        _lastUpiEventId = latest.id;
+                        playPaymentReceivedSound(latest.amount, latest.payer);
+                        recordQrIncome(latest.amount, latest.payer ? ("QR: " + latest.payer) : "ऑटो QR पेमेंट");
+                        _liveUpiFeed.unshift(latest);
+                        renderLiveUpiFeed();
                     }
                 }
             } catch (e) {}
         }
-        setInterval(pollUpiSoundbox, 5000);
+        pollUpiSoundbox();
+        setInterval(pollUpiSoundbox, 4000);
 
     </script>
 </body>
